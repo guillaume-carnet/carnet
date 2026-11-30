@@ -3961,7 +3961,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=284;
+const APPV=285;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4357,6 +4357,49 @@ document.addEventListener('click',e=>{
   window.scrollTo(0,0);
   setTimeout(()=>{const d=document.querySelector('details[data-i="'+r.i+'"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}},60);
 },true);
+
+/* ===== v285 : dépense réelle estimée (calories mangées + évolution du poids) ===== */
+function realTDEE(){
+  const pd=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate()),n=new Date(),td=iso(n),D=[];
+  for(let i=1;i<=28;i++)D.push(iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i)));
+  D.reverse();
+  const logged=D.filter(d=>LOG[d]&&LOG[d].k>0);
+  if(!logged.length)return{ok:false,need:'Rien d\'enregistré pour le moment.',nd:0,nw:0};
+  const start=logged[0],win=D.filter(d=>d>=start),N=win.length,lg=win.filter(d=>LOG[d]&&LOG[d].k>0),
+    ws=WT.filter(x=>!x.s&&x.w>0&&x.d>=start&&x.d<=td).sort((a,b)=>a.d<b.d?-1:1);
+  const dayN=d=>Math.round((new Date(d+'T12:00:00')-new Date(start+'T12:00:00'))/864e5);
+  const span=ws.length>1?dayN(ws[ws.length-1].d)-dayN(ws[0].d):0;
+  if(N<14||lg.length<0.75*N||ws.length<8||span<10)return{ok:false,nd:lg.length,nw:ws.length,N,span};
+  const I=lg.reduce((q,d)=>q+LOG[d].k,0)/lg.length,xs=ws.map(x=>dayN(x.d)),ys=ws.map(x=>x.w),m=ws.length,
+    mx=xs.reduce((a,b)=>a+b,0)/m,my=ys.reduce((a,b)=>a+b,0)/m,sxx=xs.reduce((q,x)=>q+(x-mx)*(x-mx),0),
+    b=xs.reduce((q,x,i)=>q+(x-mx)*(ys[i]-my),0)/sxx,sse=xs.reduce((q,x,i)=>{const e=ys[i]-(my+b*(x-mx));return q+e*e},0),
+    se=Math.sqrt(sse/Math.max(1,m-2)/sxx),T=I-b*7700,pm=Math.max(120,Math.round(se*7700*1.5/10)*10);
+  return{ok:true,I,b,T,lo:T-pm,hi:T+pm,nd:lg.length,nw:m,N,start,perWeek:b*7}
+}
+(function(){
+  const rh=renderHist;
+  renderHist=function(){
+    const r=rh.apply(this,arguments);
+    try{
+      const root=$('history');if(!root)return r;
+      const old=root.querySelector('[data-k="h-real"]');if(old)old.remove();
+      const R_=realTDEE(),pal=targets(today()).k;let body;
+      if(!R_.ok){
+        body='<p class="note" style="margin:0">'+(R_.need||'Pas encore assez de données pour un calcul fiable.')+'</p>'
+          +(R_.N?'<p class="note" style="margin:8px 0 0">Il faut au moins <b>14 jours</b> depuis ton premier jour enregistré, <b>75 % des jours notés</b> et <b>8 pesées du matin</b> sur au moins <b>10 jours d\'écart</b>. Pour l\'instant : '+R_.N+' jour'+(R_.N>1?'s':'')+', '+R_.nd+' noté'+(R_.nd>1?'s':'')+', '+R_.nw+' pesée'+(R_.nw>1?'s':'')+'.</p>':'');
+      }else{
+        const pw=R_.perWeek,dif=R_.T-pal;
+        body='<div class="wkr" style="--bc:var(--accent)"><div class="wkh"><span class="wkl">Dépense réelle estimée</span><span class="wkv">≈ '+fmtN(Math.round(R_.T/10)*10)+' <small>kcal / jour</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">fourchette '+fmtN(Math.round(R_.lo/10)*10)+' à '+fmtN(Math.round(R_.hi/10)*10)+'</span></div></div>'
+          +'<div class="wkr" style="--bc:var(--m-g)"><div class="wkh"><span class="wkl">Poids</span><span class="wkv">'+(pw>0?'+':pw<0?'−':'')+num(Math.abs(pw),2)+' <small>kg / semaine</small></span></div><div class="wkf" style="margin-top:6px"><span>tendance sur '+R_.nw+' pesées du matin</span></div></div>'
+          +'<div class="wkr" style="--bc:var(--m-p)"><div class="wkh"><span class="wkl">Calories mangées</span><span class="wkv">'+fmtN(Math.round(R_.I))+' <small>kcal / jour</small></span></div><div class="wkf" style="margin-top:6px"><span>moyenne sur '+R_.nd+' jours notés</span></div></div>'
+          +'<p class="note" style="margin:8px 0 0">Ton palier du jour est de '+fmtN(pal)+' kcal : '+(Math.abs(dif)<60?'il est proche de ta dépense estimée.':dif<0?'il est environ '+fmtN(Math.round(-dif/10)*10)+' kcal sous ta dépense estimée (déficit).':'il est environ '+fmtN(Math.round(dif/10)*10)+' kcal au-dessus de ta dépense estimée (surplus).')+'</p>'
+          +'<p class="note" style="margin:8px 0 0">Méthode : calories mangées moins l\'évolution du poids (1 kg ≈ 7 700 kcal). C\'est une estimation : l\'eau et le sel font bouger le poids de 0,3 kg d\'un jour à l\'autre. Plus tu as de semaines, plus la fourchette se resserre. Calcul sur '+R_.N+' jours depuis le '+fdate(R_.start).slice(0,5)+'. Pas un avis médical.</p>';
+      }
+      const h=blk('h-real','chart','Ma dépense réelle','calculée avec mon poids',body,false);
+      const o=root.querySelector('[data-k="h-wkcmp"]')||root.querySelector('#wbil');if(o)o.insertAdjacentHTML('afterend',h);
+    }catch(e){}
+    return r};
+})();
 
 /* ===== v172 : copier le repas d'hier + repas habituels ===== */
 let TPL=ls('cp-tpl',[]);if(!Array.isArray(TPL))TPL=[];
@@ -6004,7 +6047,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 284 (voir la recette)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 285 (dépense réelle)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
