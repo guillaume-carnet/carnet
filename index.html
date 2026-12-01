@@ -3961,7 +3961,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=286;
+const APPV=287;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4359,6 +4359,22 @@ document.addEventListener('click',e=>{
 },true);
 
 /* ===== v285 : dépense réelle estimée (calories mangées + évolution du poids) ===== */
+/* ===== v287 : correction activité du quotidien */
+let _neatK=null,_neatV=0;
+function neatAdj(){
+  try{
+    const key=today()+'|'+WT.length+'|'+WT.reduce((q,x)=>q+(x.w||0),0).toFixed(1)+'|'+Object.keys(LOG).length;
+    if(_neatK===key)return _neatV;
+    _neatK=key;_neatV=0;
+    const R_=realTDEE();if(!R_.ok)return 0;
+    const pd=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate()),n=new Date(),L=[];
+    for(let i=1;i<=28;i++){const d=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i));if(d>=R_.start&&LOG[d]&&LOG[d].k>0)L.push(d)}
+    if(!L.length)return 0;
+    const m=L.reduce((q,d)=>q+_ac0(d).tot,0)/L.length;
+    _neatV=Math.max(0,Math.min(450,Math.round((R_.T-m)/10)*10));
+    return _neatV;
+  }catch(e){return 0}
+}
 function realTDEE(){
   const pd=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate()),n=new Date(),td=iso(n),D=[];
   for(let i=1;i<=28;i++)D.push(iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i)));
@@ -5528,6 +5544,8 @@ function actCalc(d){
   const bmr=(S&&S.bmr)||22*kg,base=bmr+kPas+kSes;
   return{kg,km:a.st*stepM/1000,kPas,kSes,bmr,tot:base*1.08,min:a.ses.reduce((t,x)=>t+x.min,0)};
 }
+const _ac0=actCalc;
+actCalc=function(d){const c=_ac0(d),j=neatAdj();c.neat=j;if(j>0)c.tot+=j;return c};
 function wkStat(all,td){
   const dd=all.filter(d=>d<td),dn=dd.filter(d=>LOG[d]&&LOG[d].k>0),av=k=>dn.length?dn.reduce((q,d)=>q+(LOG[d][k]||0),0)/dn.length:null;
   const sd=dd.map(d=>(ACT[d]||{}).st||0).filter(x=>x>0),ws=WT.filter(x=>!x.s&&x.w>0&&all.indexOf(x.d)>=0&&x.d<=td),wt=dd.map(d=>(typeof WAT!=='undefined'&&WAT[d])||0).filter(x=>x>0);
@@ -5608,7 +5626,7 @@ function renderAct(){
    '<form class="fm" id="sf"><div class="g2"><label>Séance<select id="sn">'+SPORTS.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')+'</select></label><label>Durée (min)<input id="smin" inputmode="numeric" placeholder="ex. 60"></label></div><div class="g2"><label>Dont pas (facultatif)<input id="ssp" inputmode="numeric" placeholder="vide = estimé, 0 = aucun pas compté"></label><button type="submit" style="align-self:end">Ajouter la séance</button></div></form>'
    +(a.ses.length?'<div class="crs">'+a.ses.map((x,i)=>'<div class="rl"><span>'+esc(x.n)+' · '+x.min+' min · '+Math.round(Math.max(0,x.m-1)*c.kg*x.min/60)+' kcal'+(x.sp>0?' · '+x.sp+' pas inclus':(x.sp<0?' · aucun pas inclus':''))+'</span><button type="button" data-asdel="'+i+'" aria-label="Supprimer">✕</button></div>').join('')+'</div>':''),true);
   h+=blk('a-bil','bars','Bilan du jour',Math.round(c.tot)+' kcal brûlées',
-   '<div class="kv"><div><b>'+Math.round(c.kPas)+'</b><span>kcal brûlées en marchant</span></div><div><b>'+Math.round(c.kSes)+'</b><span>kcal brûlées en séances ('+c.min+' min)</span></div><div><b>'+Math.round(c.bmr)+'</b><span>Métabolisme de base</span></div><div><b>'+Math.round(c.tot)+'</b><span>Dépense totale estimée</span></div><div><b>'+Math.round(kin)+'</b><span>Calories '+(hasEat?'mangées (Journée)':'visées (palier)')+'</span></div><div><b>'+(bal>0?'+':'')+Math.round(bal)+'</b><span>Bilan ('+(bal>150?'surplus':bal<-150?'déficit':'équilibre')+') · ≈ '+(bal>0?'+':'')+num(bal*7/7700,2)+' kg/sem</span></div></div><p class="note" style="margin:0">Total = (métabolisme + pas + séances) + 8 % pour la digestion. Si ta séance est déjà dans tes pas (foot, course), indique « dont pas » pour ne pas la compter deux fois.</p>',true);
+   '<div class="kv"><div><b>'+Math.round(c.kPas)+'</b><span>kcal brûlées en marchant</span></div><div><b>'+Math.round(c.kSes)+'</b><span>kcal brûlées en séances ('+c.min+' min)</span></div><div><b>'+Math.round(c.bmr)+'</b><span>Métabolisme de base</span></div><div><b>'+Math.round(c.tot)+'</b><span>Dépense totale estimée</span></div><div><b>'+Math.round(kin)+'</b><span>Calories '+(hasEat?'mangées (Journée)':'visées (palier)')+'</span></div><div><b>'+(bal>0?'+':'')+Math.round(bal)+'</b><span>Bilan ('+(bal>150?'surplus':bal<-150?'déficit':'équilibre')+') · ≈ '+(bal>0?'+':'')+num(bal*7/7700,2)+' kg/sem</span></div></div><p class="note" style="margin:0">Total = (métabolisme + pas + séances) + 8 % pour la digestion'+((c.neat||0)>0?' + <b>'+c.neat+' kcal d\'activité du quotidien</b> (debout, déplacements, matériel), calée sur ta dépense réelle mesurée avec tes pesées':'')+'. Si ta séance est déjà dans tes pas (foot, course), indique « dont pas » pour ne pas la compter deux fois.</p>',true);
   const _W=wkWin(),days=_W.full,vals=days.map(x=>(ACT[x]||{}).st||0),mx=Math.max(GOAL,...vals),ds=days.filter(x=>(ACT[x]||{}).st);
   h+=blk('a-7','cal',_W.last?'Semaine dernière':'Cette semaine','lundi au dimanche · pas','<div class="abars">'+days.map((x,i)=>{const v=vals[i];return '<div class="b'+(v>=GOAL?' ok':'')+'"><b>'+(v?(v>=1000?num(v/1000,1)+'k':v):'')+'</b><i style="height:'+Math.round(v/mx*80)+'px"></i>'+JRS[new Date(x+'T00:00:00').getDay()]+'</div>'}).join('')+'</div><p class="note" style="margin:0">Moyenne : '+(ds.length?Math.round(ds.reduce((t,x)=>t+ACT[x].st,0)/ds.length).toLocaleString('fr-FR')+' pas · '+Math.round(ds.reduce((t,x)=>t+actCalc(x).tot,0)/ds.length)+' kcal brûlées par jour':'pas encore de données')+' · '+days.filter((x,i)=>vals[i]>=GOAL).length+' jour(s) à l\'objectif</p>',true);
   $('activity').innerHTML=h;
@@ -5876,7 +5894,7 @@ function dayDetail(d){
   let tiles='';
   if(l){tiles+=tl(fmtN(l.k)+' kcal','Mangées (palier '+T.k+')')+tl(num(l.p,1)+' g','Protéines')+tl(num(l.g,1)+' g','Glucides')+tl(num(l.l,1)+' g','Lipides')+tl(num(l.f,1)+' g','Fibres')}
   if(a&&a.st)tiles+=tl(fmtN(a.st)+' pas','Pas');
-  if(a&&(a.st||(a.ses&&a.ses.length))){let c=null;try{c=actCalc(d)}catch(e){}if(c){const dg=c.tot-(c.bmr+c.kPas+c.kSes);tiles+='<div style="grid-column:1/-1"><b>'+fmtN(c.tot)+' kcal brûlées</b><span>Estimation : base '+fmtN(c.bmr)+' + marche '+fmtN(c.kPas)+' + séances '+fmtN(c.kSes)+' + digestion '+fmtN(dg)+(l?' · bilan '+(l.k-c.tot>0?'+':'')+fmtN(l.k-c.tot)+' kcal':'')+'</span></div>'}}
+  if(a&&(a.st||(a.ses&&a.ses.length))){let c=null;try{c=actCalc(d)}catch(e){}if(c){const dg=c.tot-(c.bmr+c.kPas+c.kSes);tiles+='<div style="grid-column:1/-1"><b>'+fmtN(c.tot)+' kcal brûlées</b><span>Estimation : base '+fmtN(c.bmr)+' + marche '+fmtN(c.kPas)+' + séances '+fmtN(c.kSes)+' + digestion '+fmtN(dg-(c.neat||0))+((c.neat||0)>0?' + activité du quotidien '+fmtN(c.neat):'')+(l?' · bilan '+(l.k-c.tot>0?'+':'')+fmtN(l.k-c.tot)+' kcal':'')+'</span></div>'}}
   if(a&&a.ses&&a.ses.length)tiles+=tl(a.ses.map(x=>esc(x.n)+' '+x.min+' min').join(', '),'Séance'+(a.ses.length>1?'s':''));
   ws.forEach(w=>{tiles+=tl(num(w.w,1)+' kg','Pesée '+(w.s?'du soir':'du matin'));if(w.b)tiles+=tl(num(w.b,1)+' %','Graisse corporelle');if(w.mt)tiles+=tl(num(w.mt,1)+' kg','Masse musculaire');if(w.wa)tiles+=tl(num(w.wa,1)+' %','Eau')});
   h+=tiles?'<div class="kv">'+tiles+'</div>':'<p class="note" style="margin:0">Rien d\'enregistré ce jour-là.</p>';
@@ -6047,7 +6065,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 286 (recette dinde corrigée)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 287 (dépense calée sur le réel)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
