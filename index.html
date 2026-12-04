@@ -3961,7 +3961,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=287;
+const APPV=288;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4404,7 +4404,7 @@ function realTDEE(){
         body='<p class="note" style="margin:0">'+(R_.need||'Pas encore assez de données pour un calcul fiable.')+'</p>'
           +(R_.N?'<p class="note" style="margin:8px 0 0">Il faut au moins <b>14 jours</b> depuis ton premier jour enregistré, <b>75 % des jours notés</b> et <b>8 pesées du matin</b> sur au moins <b>10 jours d\'écart</b>. Pour l\'instant : '+R_.N+' jour'+(R_.N>1?'s':'')+', '+R_.nd+' noté'+(R_.nd>1?'s':'')+', '+R_.nw+' pesée'+(R_.nw>1?'s':'')+'.</p>':'');
       }else{
-        const pw=R_.perWeek,dif=R_.T-pal;
+        const pw=R_.perWeek,dif=pal-R_.T;
         body='<div class="wkr" style="--bc:var(--accent)"><div class="wkh"><span class="wkl">Dépense réelle estimée</span><span class="wkv">≈ '+fmtN(Math.round(R_.T/10)*10)+' <small>kcal / jour</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">fourchette '+fmtN(Math.round(R_.lo/10)*10)+' à '+fmtN(Math.round(R_.hi/10)*10)+'</span></div></div>'
           +'<div class="wkr" style="--bc:var(--m-g)"><div class="wkh"><span class="wkl">Poids</span><span class="wkv">'+(pw>0?'+':pw<0?'−':'')+num(Math.abs(pw),2)+' <small>kg / semaine</small></span></div><div class="wkf" style="margin-top:6px"><span>tendance sur '+R_.nw+' pesées du matin</span></div></div>'
           +'<div class="wkr" style="--bc:var(--m-p)"><div class="wkh"><span class="wkl">Calories mangées</span><span class="wkv">'+fmtN(Math.round(R_.I))+' <small>kcal / jour</small></span></div><div class="wkf" style="margin-top:6px"><span>moyenne sur '+R_.nd+' jours notés</span></div></div>'
@@ -6065,7 +6065,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 287 (dépense calée sur le réel)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 288 (phrase déficit corrigée)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
