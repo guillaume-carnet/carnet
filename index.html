@@ -4063,7 +4063,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=302;
+const APPV=303;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4747,10 +4747,23 @@ function flComposer2(ctx,bk){
     const c=b.dataset.fctx;
     if(b.dataset.xev){state.xe=b.dataset.xev;state.xs={};redo(c);return}
     const ids=Object.keys(state.xs).filter(k=>state.xs[k]>0);if(!ids.length)return;
-    ids.forEach(k=>{const x=XI[+k],n=state.xs[k],t=xTot(x,n),en={x:x.n+' : '+String(n).replace('.',',')+' '+xu(x,n),k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1};
+    ids.forEach(k=>{const x=XI[+k],n=state.xs[k],t=xTot(x,n),en={x:x.n+' : '+String(n).replace('.',',')+' '+xu(x,n),k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1,xn:x.n,xc:n};
       if(c==='w'){en.sl=state.fsl;WEEK[state.wd].push(en)}else DAY[state.fsl].push(en)});
     if(c==='w')saveWeek();else saveDay();
     const n=ids.length;state.xs={};redo(c);if(window.toast)toast('✓ '+n+' élément'+(n>1?'s':'')+' ajouté'+(n>1?'s':''))});
+})();
+/* v303 : changer le nombre directement sur la ligne ajoutée */
+function xGet(e){if(!e||!e.fl)return null;let n=e.xn,c=e.xc;if(n===undefined){const m=/^(.+?) : ([\d.,]+) /.exec(String(e.x||''));if(!m)return null;n=m[1];c=parseFloat(m[2].replace(',','.'))}const i=xId(n);if(i<0||!isFinite(c))return null;return{x:XI[i],c}}
+function xCtl(ctx,a,b,e){const g=xGet(e);if(!g)return '';const st=g.x.pc>=100?0.5:1,k=ctx+'|'+a+'|'+b;
+  return '<div class="xq" style="display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">Nombre :</span><button type="button" data-xqm="'+k+'" aria-label="Moins" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">−</button><input type="text" inputmode="decimal" data-xqi="'+k+'" value="'+String(g.c).replace('.',',')+'" style="width:64px;height:44px;font:inherit;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><button type="button" data-xqp="'+k+'" aria-label="Plus" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">+</button><span style="font-size:13px">'+esc(xu(g.x,g.c))+'</span></div>'}
+function xEnt(k){const [ctx,a,b]=k.split('|');return ctx==='w'?WEEK[+a][+b]:DAY[a][+b]}
+function xSet(k,n){const e=xEnt(k),g=xGet(e);if(!g)return;n=Math.max(0,Math.min(99,n));const t=xTot(g.x,n);e.xn=g.x.n;e.xc=n;e.x=g.x.n+' : '+String(n).replace('.',',')+' '+xu(g.x,n);e.k=t[0];e.p=t[1];e.g=t[2];e.l=t[3];e.f=t[4];if(k[0]==='w'){saveWeek();renderWeek()}else{saveDay();renderDay()}}
+(function(){
+  const rd=renderDay,rw=renderWeek;
+  renderDay=function(){const r=rd.apply(this,arguments);try{const root=$('day');if(root)root.querySelectorAll('.ent [data-dx]').forEach(b=>{const [s,j]=b.dataset.dx.split(':'),e=DAY[s]&&DAY[s][+j],h=xCtl('d',s,j,e);if(h){const em=b.closest('.ent').querySelector('.em');if(em&&!b.closest('.ent').querySelector('.xq'))em.insertAdjacentHTML('afterend',h)}})}catch(e){}return r};
+  renderWeek=function(){const r=rw.apply(this,arguments);try{const root=$('week');if(root)root.querySelectorAll('.ent [data-wx]').forEach(b=>{const [d,j]=b.dataset.wx.split(':'),e=WEEK[+d]&&WEEK[+d][+j],h=xCtl('w',d,j,e);if(h){const em=b.closest('.ent').querySelector('.em');if(em&&!b.closest('.ent').querySelector('.xq'))em.insertAdjacentHTML('afterend',h)}})}catch(e){}return r};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xqm],[data-xqp]');if(!b)return;const k=b.dataset.xqm||b.dataset.xqp,en=xEnt(k),g=xGet(en);if(!g)return;const st=g.x.pc>=100?0.5:1;xSet(k,Math.max(0,g.c+(b.dataset.xqp?st:-st)))});
+  document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.xqi===undefined)return;const v=parseFloat(String(t.value).replace(',','.'));const g=xGet(xEnt(t.dataset.xqi));if(!g)return;xSet(t.dataset.xqi,isFinite(v)?v:g.c)});
 })();
 function flDays(){const n=new Date(),k=new Set();for(let i=0;i<7;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)),wk=WEEKS[flIso(mon)],di=(d.getDay()+6)%7;if(wk&&wk[di]&&wk[di].some(e=>e.fl))k.add(i)}return k.size}
 
@@ -6444,7 +6457,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 302 (repas spéciaux au nombre)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 303 (nombre modifiable sur la ligne)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
