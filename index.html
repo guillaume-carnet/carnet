@@ -4063,7 +4063,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=298;
+const APPV=302;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4519,7 +4519,7 @@ function realTDEE(){
     return r};
 })();
 /* v294 : Repas libres (raclette, fêtes, restaurant) + budget du repas libre */
-const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[450,7,3,44,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[140,3,13,8,1.5],hv:[30,2,4,.2,3],sau:[100,1,6,8,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0]};
+const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[450,7,3,44,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[140,3,13,8,1.5],hv:[30,2,4,.2,3],sau:[100,1,6,8,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],gri:[150,32,.5,2.5,0],jbl:[110,20,1,3,0],ros:[380,25,1,30,0],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0]};
 const FLP=[
 {g:'Raclette, fondue, tartiflette',m:[
  {n:'Raclette',c:[['fro',100,150,200],['pdt',200,300,350],['cha',40,80,100],['sal',50,80,100]],lab:['4 tranches','6 tranches','8 tranches']},
@@ -4537,23 +4537,43 @@ const FLP=[
  {n:'Apéritif de fête',c:[['chi',20,40,60],['can',30,60,100],['cah',10,20,30]]},
  {n:'Foie gras et toasts',c:[['fog',30,50,70],['pai',30,50,70],['cof',10,20,20]]},
  {n:'Saumon fumé et blinis',c:[['smk',50,80,100],['bli',40,60,80],['cre',15,25,30]]},
- {n:'Huîtres',c:[['hui',60,120,180]],lab:['6 huîtres','12 huîtres','18 huîtres']},
+ {n:'Huîtres',c:[['hui',60,120,180]],lab:['6 huîtres','12 huîtres','18 huîtres'],pc:10,pcl:'huîtres',pd:12},
  {n:'Dinde, marrons et gratin',c:[['din',100,150,200],['mar',60,100,150],['gra',100,150,200],['hv',60,100,100],['sau',20,40,60]]},
- {n:'Gratin de fruits de mer',c:[['gfm',200,300,400]],lab:['petite portion','portion normale','grosse portion']},
+ {n:'Gratin de fruits de mer',c:[['gfm',200,300,400]],lab:['200 g','300 g','400 g']},
  {n:'Dinde rôtie seule',c:[['din',100,150,200]],lab:['100 g','150 g','200 g']},
  {n:'Marrons',c:[['mar',60,100,150]],lab:['60 g','100 g','150 g']},
  {n:'Légumes et sauce',c:[['hv',60,100,100],['sau',20,40,60]]},
- {n:'Gratin dauphinois',c:[['gra',150,250,350]],lab:['petite part','part normale','grosse part']},
+ {n:'Gratin dauphinois',c:[['gra',150,250,350]],lab:['150 g','250 g','350 g']},
  {n:'Dinde et marrons (sans gratin)',c:[['din',100,150,200],['mar',60,100,150],['hv',60,100,100],['sau',20,40,60]]},
  {n:'Plateau de fromages',c:[['pfr',30,60,90],['pai',20,40,60]]},
- {n:'Bûche de Noël',c:[['bue',60,90,130]],lab:['petite part','part normale','grosse part']},
- {n:'Chocolats',c:[['cho',20,40,60]],lab:['2 carrés','4 carrés','6 carrés']}]},
+ {n:'Bûche de Noël',c:[['bue',60,90,130]],lab:['60 g','90 g','130 g']},
+ {n:'Chocolats',c:[['cho',20,40,60]],lab:['20 g','40 g','60 g']}]},
 {g:'Restaurant',m:[
  {n:'Pizza',c:[['piz',200,330,420]],lab:['petite','normale','grande']},
  {n:'Burger et frites',c:[['bur',200,250,300],['fri',100,150,200]]},
  {n:'Pâtes (carbonara, bolognaise…)',c:[['pat',300,400,500]]},
  {n:'Kebab',c:[['kbb',250,350,450]]},
  {n:'Plat et dessert',c:[['plt',350,450,550],['des',100,130,160]]}]},
+{g:'Éléments à la carte',m:[
+ {n:'Fromage à raclette (tranches)',c:[['fro',25,25,25]],lab:['25 g','25 g','25 g'],pc:25,pcl:'tranches',pd:6},
+ {n:'Pommes de terre cuites (nombre)',c:[['pdt',100,100,100]],lab:['100 g','100 g','100 g'],pc:100,pcl:'pommes de terre',pd:4},
+ {n:'Viande des Grisons (tranches)',c:[['gri',15,15,15]],lab:['15 g','15 g','15 g'],pc:15,pcl:'tranches',pd:4},
+ {n:'Jambon blanc (tranches)',c:[['jbl',25,25,25]],lab:['25 g','25 g','25 g'],pc:25,pcl:'tranches',pd:2},
+ {n:'Rosette, coppa, lard (tranches)',c:[['ros',12,12,12]],lab:['12 g','12 g','12 g'],pc:12,pcl:'tranches',pd:3},
+ {n:'Salade et cornichons',c:[['sal',50,80,100]],lab:['50 g','80 g','100 g']},
+ {n:'Chips',c:[['chi',20,40,60]],lab:['20 g','40 g','60 g']},
+ {n:"Canapés et toasts d'apéritif",c:[['can',30,60,100]],lab:['30 g','60 g','100 g']},
+ {n:'Cacahuètes',c:[['cah',10,20,30]],lab:['10 g','20 g','30 g']},
+ {n:'Foie gras (terrine)',c:[['fog',30,50,70]],lab:['30 g','50 g','70 g']},
+ {n:'Pain ou toasts (foie gras)',c:[['pai',30,50,70]],lab:['30 g','50 g','70 g']},
+ {n:'Confiture de figue',c:[['cof',10,20,20]],lab:['10 g','20 g','20 g']},
+ {n:'Saumon fumé',c:[['smk',50,80,100]],lab:['50 g','80 g','100 g']},
+ {n:'Blinis',c:[['bli',40,60,80]],lab:['40 g','60 g','80 g']},
+ {n:'Crème (blinis)',c:[['cre',15,25,30]],lab:['15 g','25 g','30 g']},
+ {n:'Haricots verts',c:[['hv',60,100,150]],lab:['60 g','100 g','150 g']},
+ {n:'Sauce (dinde)',c:[['sau',20,40,60]],lab:['20 g','40 g','60 g']},
+ {n:'Fromages (plateau)',c:[['pfr',30,60,90]],lab:['30 g','60 g','90 g']},
+ {n:'Pain (fromages)',c:[['pai',20,40,60]],lab:['20 g','40 g','60 g']}]},
 {g:'Boissons',m:[
  {n:'Vin (12 cl)',c:[['vin',120,240,360]],lab:['1 verre','2 verres','3 verres']},
  {n:'Champagne (12 cl)',c:[['cha2',120,240,360]],lab:['1 coupe','2 coupes','3 coupes']},
@@ -4571,7 +4591,8 @@ function flHTML(ctx){
   h+='<div class="wkr" style="--bc:var(--accent);margin-top:10px"><div class="wkh"><span class="wkl">Budget du repas libre</span><span class="wkv">'+(bk>0?fn(bk):'0')+' <small>kcal</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">protéines : '+(bp>0?'encore '+fn(bp)+' g':'déjà atteintes')+' · lipides : '+(bl>=0?'reste '+fn(bl)+' g':fn(-bl)+' g au-dessus')+'</span></div></div>';
   h+='<p class="note" style="margin:6px 0 8px">'+(bk<=0?'Il ne te reste pas de place pour un gros repas : choisis « Léger » ou garde ce repas pour un autre jour.':'Chaque autre repas à venir est compté à 450 kcal, 45 g de protéines et 8 g de lipides (un repas léger). Les repas marqués ✓ rentrent dans le budget.')+'</p>';
   h+='<label style="display:block;font-size:13px;margin:6px 0">Ajouter dans : <select id="flsl" data-fctx="'+ctx+'" style="font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)">'+SLOTS.map(([k,l])=>'<option value="'+k+'"'+(state.fsl===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
-  h+=flComposer(ctx,bk);
+  h+=flComposer2(ctx,bk);
+  return blk('j-libre','cal','Repas libre','raclette, fêtes, restaurant',h,false);
   h+='<div style="font-weight:700;margin:12px 0 2px">Ou un repas type tout prêt</div>';
   FLP.forEach((G,gi)=>{
     h+='<div style="border-top:1px solid var(--line);padding:6px 0"><button type="button" data-flg="'+gi+'" data-fctx="'+ctx+'" style="width:100%;text-align:left;font:inherit;font-weight:700;padding:10px 0;border:0;background:transparent;color:var(--fg)">'+(state.flg===gi?'▾ ':'▸ ')+esc(G.g)+'</button>';
@@ -4603,16 +4624,22 @@ function flHTML(ctx){
 
 const FLX=[];FLP.forEach(G=>G.m.forEach(m=>FLX.push(m)));
 const flByName=n=>FLX.findIndex(m=>m.n===n);
-const FLEV={noel:{t:'Noël',l:['Apéritif de fête','Foie gras et toasts','Saumon fumé et blinis','Huîtres','Gratin de fruits de mer','Dinde rôtie seule','Marrons','Gratin dauphinois','Légumes et sauce','Plateau de fromages','Bûche de Noël','Chocolats','Champagne (12 cl)','Vin (12 cl)','Bière (25 cl)']},
- nvan:{t:'Nouvel An',l:['Apéritif de fête','Menu : entrée du gourmet (foie gras, saumon fumé…)','Menu : soufflé de poisson, sauce crustacés','Menu : sorbet pomme Calvados','Menu : chapon farci, risotto, carottes glacées','Menu : fromage blanc à la crème','Menu : chou craquelin à la praline',"Menu : soupe à l'oignon et pain",'Chocolats','Champagne (12 cl)','Vin (12 cl)']}};
+const FLEV={noel:{t:'Noël',l:['Chips',"Canapés et toasts d'apéritif",'Cacahuètes','Foie gras (terrine)','Pain ou toasts (foie gras)','Confiture de figue','Saumon fumé','Blinis','Crème (blinis)','Huîtres','Gratin de fruits de mer','Dinde rôtie seule','Marrons','Gratin dauphinois','Haricots verts','Sauce (dinde)','Fromages (plateau)','Pain (fromages)','Bûche de Noël','Chocolats','Champagne (12 cl)','Vin (12 cl)','Bière (25 cl)']},
+ nvan:{t:'Nouvel An',l:['Chips',"Canapés et toasts d'apéritif",'Cacahuètes','Menu : entrée du gourmet (foie gras, saumon fumé…)','Menu : soufflé de poisson, sauce crustacés','Menu : sorbet pomme Calvados','Menu : chapon farci, risotto, carottes glacées','Menu : fromage blanc à la crème','Menu : chou craquelin à la praline',"Menu : soupe à l'oignon et pain",'Chocolats','Champagne (12 cl)','Vin (12 cl)']}};
+FLEV.raclette={t:'Raclette',l:['Fromage à raclette (tranches)','Pommes de terre cuites (nombre)','Viande des Grisons (tranches)','Jambon blanc (tranches)','Rosette, coppa, lard (tranches)','Salade et cornichons','Vin (12 cl)','Bière (25 cl)']};
 state.fce='noel';state.fcs={};
+const FLREP={'Chips':'une grosse poignée = 40 g','Canapés et toasts d\'apéritif':'1 petit canapé = 15 g','Cacahuètes':'une petite poignée = 20 g','Foie gras (terrine)':'1 tranche d\'environ 1 cm = 50 g','Pain ou toasts (foie gras)':'1 toast = 25 g','Confiture de figue':'1 cuillère à café bombée = 20 g','Saumon fumé':'1 tranche = 40 g','Blinis':'1 blini = 20 g','Crème (blinis)':'1 cuillère à soupe = 15 g','Dinde rôtie seule':'1 belle tranche (paume de la main) = 150 g','Marrons':'6 à 8 marrons = 100 g','Huîtres':'1 huître = environ 10 g de chair, 1 douzaine = 120 g','Fromage à raclette (tranches)':'1 tranche = environ 25 g','Pommes de terre cuites (nombre)':'1 pomme de terre moyenne = environ 100 g','Viande des Grisons (tranches)':'1 tranche fine = environ 15 g','Jambon blanc (tranches)':'1 tranche = environ 25 g','Rosette, coppa, lard (tranches)':'1 tranche = environ 12 g (plus gras)','Gratin dauphinois':'1 grosse louche = 250 g','Gratin de fruits de mer':'1 ramequin = 250 à 300 g','Haricots verts':'une petite assiette = 100 g','Sauce (dinde)':'1 cuillère à soupe = 15 g','Fromages (plateau)':'1 dé de fromage = 20 g','Pain (fromages)':'1 tranche de baguette = 20 g','Bûche de Noël':'une part fine = 90 g','Chocolats':'1 carré = 10 g'};
+const flIsP=m=>!!m.pc;
+const flIsG=m=>!!(m.lab&&m.c.length===1&&!/^nv/.test(m.c[0][0])&&m.lab.every(x=>/^\d+ g$/.test(x)));
+function flTotG(m,g){const f=FLC[m.c[0][0]],t=f.map(x=>x*g/100);return t.map((x,i)=>i===0?Math.round(x):Math.round(x*10)/10)}
+state.fcg={};
 function flLab(m,v){return m.lab?m.lab[v]:['léger','normal','gros'][v]}
 function flComposer(ctx,bk){
   const ev=FLEV[state.fce],ids=ev.l.map(flByName).filter(i=>i>=0),tot=[0,0,0,0,0];let cnt=0;
   let h='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div style="font-weight:700;margin-bottom:6px">Composer mon repas : je coche ce que je mange</div><div style="display:flex;gap:6px;margin-bottom:8px">'+Object.keys(FLEV).map(k=>'<button type="button" data-fcev="'+k+'" data-fctx="'+ctx+'" aria-pressed="'+(state.fce===k)+'" style="flex:1;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:'+(state.fce===k?'var(--accent)':'var(--surface)')+';color:'+(state.fce===k?'var(--on-accent,#fff)':'var(--fg)')+';font:inherit;font-weight:700">'+FLEV[k].t+'</button>').join('')+'</div>';
-  ids.forEach(i=>{const m=FLX[i],v=state.fcs[i],on=v!==undefined,t=on?flTot(m,v):flTot(m,1);
+  ids.forEach(i=>{const m=FLX[i],v=state.fcs[i],on=v!==undefined,isP=flIsP(m),isG=flIsG(m)||isP,gv=isG?(state.fcg[i]!==undefined?state.fcg[i]:(isP?m.pd:m.c[0][2])):0,t=on?(isP?flTotG(m,gv*m.pc):isG?flTotG(m,gv):flTot(m,v)):flTot(m,1);
     if(on){cnt++;for(let j=0;j<5;j++)tot[j]+=t[j]}
-    h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-fck="'+i+'" data-fctx="'+ctx+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere">'+esc(m.n.replace(/^Menu : /,''))+'<br><small style="color:var(--muted)">'+fmtN(t[0])+' kcal'+(on?'':' (portion normale)')+'</small></span>'+(on?'<select data-fcs="'+i+'" data-fctx="'+ctx+'" style="font:inherit;font-size:12.5px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:42%">'+[0,1,2].map(x=>'<option value="'+x+'"'+(v===x?' selected':'')+'>'+esc(flLab(m,x))+'</option>').join('')+'</select>':'')+'</div>'});
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-fck="'+i+'" data-fctx="'+ctx+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere">'+esc(m.n.replace(/^Menu : /,''))+'<br><small style="color:var(--muted)">'+fmtN(t[0])+' kcal'+(on?'':' (portion normale)')+(FLREP[m.n]?' · repère : '+esc(FLREP[m.n]):'')+'</small></span>'+(on&&isG?'<span style="display:flex;align-items:center;gap:4px;flex:none"><input type="number" inputmode="decimal" min="0" step="5" data-fcg="'+i+'" data-fctx="'+ctx+'" value="'+gv+'" style="width:68px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:right"><b>'+(isP?m.pcl:'g')+'</b></span>':on?'<select data-fcs="'+i+'" data-fctx="'+ctx+'" style="font:inherit;font-size:12.5px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:42%">'+[0,1,2].map(x=>'<option value="'+x+'"'+(v===x?' selected':'')+'>'+esc(flLab(m,x))+'</option>').join('')+'</select>':'')+'</div>'});
   const tk=Math.round(tot[0]);
   h+='<div class="wkr" style="--bc:var(--accent);margin-top:10px"><div class="wkh"><span class="wkl">Mon repas ('+cnt+' élément'+(cnt>1?'s':'')+')</span><span class="wkv">'+fmtN(tk)+' <small>kcal</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">P '+num(tot[1],0)+' g · G '+num(tot[2],0)+' g · L '+num(tot[3],0)+' g · F '+num(tot[4],0)+' g · '+(cnt?(tk<=bk?'rentre dans le budget':fmtN(tk-Math.max(bk,0))+' kcal au-dessus du budget'):'coche pour calculer')+'</span></div></div>';
   h+='<button type="button" data-fcadd="1" data-fctx="'+ctx+'"'+(cnt?'':' disabled')+' style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;opacity:'+(cnt?1:.4)+'">Ajouter ces éléments à ma journée</button></div>';
@@ -4622,16 +4649,108 @@ function flComposer(ctx,bk){
   document.addEventListener('change',e=>{
     const t=e.target;if(!t.dataset)return;
     if(t.dataset.fck!==undefined){const i=+t.dataset.fck;if(t.checked){const mm=FLX[i];state.fcs[i]=(mm.lab&&/verre|coupe|demi/.test(mm.lab[0]))?0:1}else delete state.fcs[i];redo(t.dataset.fctx)}
+    else if(t.dataset.fcg!==undefined){state.fcg[+t.dataset.fcg]=Math.max(0,Math.min(2000,parseFloat(String(t.value).replace(',','.'))||0));redo(t.dataset.fctx)}
     else if(t.dataset.fcs!==undefined){state.fcs[+t.dataset.fcs]=+t.value;redo(t.dataset.fctx)}});
   document.addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest('[data-fcev],[data-fcadd]');if(!b)return;
     const c=b.dataset.fctx;
-    if(b.dataset.fcev){state.fce=b.dataset.fcev;state.fcs={};redo(c);return}
+    if(b.dataset.fcev){state.fce=b.dataset.fcev;state.fcs={};state.fcg={};redo(c);return}
     const ids=Object.keys(state.fcs);if(!ids.length)return;
-    ids.forEach(k=>{const m=FLX[+k],v=state.fcs[k],t=flTot(m,v),en={x:m.n.replace(/^Menu : /,'')+' ('+flLab(m,v)+')',k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1};
+    ids.forEach(k=>{const m=FLX[+k],v=state.fcs[k],isP=flIsP(m),isG=flIsG(m)||isP,gv=isG?(state.fcg[k]!==undefined?state.fcg[k]:(isP?m.pd:m.c[0][2])):0,t=isP?flTotG(m,gv*m.pc):isG?flTotG(m,gv):flTot(m,v),en={x:m.n.replace(/^Menu : /,'')+' ('+(isP?gv+' '+m.pcl:isG?gv+' g':flLab(m,v))+')',k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1};
       if(c==='w'){en.sl=state.fsl;WEEK[state.wd].push(en)}else DAY[state.fsl].push(en)});
     if(c==='w')saveWeek();else saveDay();
-    const n=ids.length;state.fcs={};redo(c);if(window.toast)toast('✓ '+n+' élément'+(n>1?'s':'')+' ajouté'+(n>1?'s':''))});
+    const n=ids.length;state.fcs={};state.fcg={};redo(c);if(window.toast)toast('✓ '+n+' élément'+(n>1?'s':'')+' ajouté'+(n>1?'s':''))});
+})();
+/* v302 : repas spéciaux, un seul mode : je coche et je tape un nombre */
+const XC=l=>{const t=[0,0,0,0,0];let G=0;l.forEach(([k,g])=>{G+=g;FLC[k].forEach((x,i)=>t[i]+=x*g/100)});return t.map(x=>x*100/G)};
+FLC.tar=XC([['reb',100],['pdt',280],['lar',50],['oig',40],['cre',30]]);FLC.sod=[42,0,10.6,0,0];
+const XI=[];
+function X(n,f,pc,u,d,r){XI.push({n,f:typeof f==='string'?FLC[f]:f,pc,u,d,r})}
+X('Chips','chi',25,'poignées',2,'1 poignée ≈ 25 g');
+X("Canapés d'apéritif",'can',15,'canapés',4,'1 canapé ≈ 15 g');
+X('Cacahuètes','cah',30,'petites poignées',1,'1 petite poignée ≈ 30 g');
+X('Foie gras','fog',40,'tranches',1,'1 tranche épaisse ≈ 40 g');
+X('Toasts ou pain (foie gras)','pai',20,'toasts',2,'1 toast ≈ 20 g');
+X('Confiture de figue','cof',20,'cuillères à soupe',1,'1 cuillère à soupe ≈ 20 g');
+X('Saumon fumé','smk',40,'tranches',2,'1 tranche ≈ 40 g');
+X('Blinis','bli',20,'blinis',3,'1 blini ≈ 20 g');
+X('Crème (blinis)','cre',15,'cuillères à soupe',1,'1 cuillère à soupe ≈ 15 g');
+X('Huîtres','hui',10,'huîtres',6,'1 huître ≈ 10 g de chair');
+X('Gratin de fruits de mer','gfm',150,'louches',2,'1 louche ≈ 150 g');
+X('Dinde rôtie','din',75,'tranches',2,'1 tranche ≈ 75 g');
+X('Marrons','mar',15,'marrons',7,'1 marron ≈ 15 g');
+X('Gratin dauphinois','gra',125,'louches',2,'1 louche ≈ 125 g');
+X('Haricots verts','hv',25,'cuillères à soupe',4,'1 cuillère à soupe ≈ 25 g');
+X('Sauce','sau',15,'cuillères à soupe',2,'1 cuillère à soupe ≈ 15 g');
+X('Fromages (plateau)','pfr',20,'morceaux',3,'1 morceau (un dé) ≈ 20 g');
+X('Pain (fromages)','pai',20,'tranches de baguette',2,'1 tranche ≈ 20 g');
+X('Bûche de Noël','bue',90,'parts',1,'1 part fine ≈ 90 g');
+X('Chocolats','cho',10,'carrés',4,'1 carré ≈ 10 g');
+X('Champagne','cha2',120,'coupes',1,'1 coupe = 12 cl');
+X('Vin','vin',120,'verres',1,'1 verre = 12 cl');
+X('Bière','bie',250,'demis',1,'1 demi = 25 cl');
+X('Soda','sod',330,'canettes',1,'1 canette = 33 cl');
+X('Menu : entrée du gourmet','nvE',100,'portions',1,'1 portion normale, 0,5 pour une demi-portion');
+X('Menu : soufflé de poisson, sauce crustacés','nvS',100,'portions',1,'1 portion normale, 0,5 pour une demi-portion');
+X('Menu : sorbet pomme Calvados','nvO',100,'portions',1,'1 portion normale');
+X('Menu : chapon farci, risotto, carottes','nvP',100,'portions',1,'1 portion normale, 0,5 pour une demi-portion');
+X('Menu : fromage blanc à la crème','nvF',100,'portions',1,'1 portion normale');
+X('Menu : chou craquelin à la praline','nvC',100,'portions',1,'1 chou');
+X("Menu : soupe à l'oignon et pain",'nvU',100,'portions',1,'1 portion normale');
+X('Fromage à raclette','fro',25,'tranches',6,'1 tranche ≈ 25 g');
+X('Pommes de terre','pdt',100,'pommes de terre',4,'1 moyenne cuite ≈ 100 g');
+X('Viande des Grisons','gri',15,'tranches',4,'1 tranche fine ≈ 15 g');
+X('Jambon blanc','jbl',25,'tranches',2,'1 tranche ≈ 25 g');
+X('Rosette, coppa, lard','ros',12,'tranches',3,'1 tranche ≈ 12 g (plus gras)');
+X('Salade et cornichons','sal',80,'petites assiettes',1,'1 petite assiette ≈ 80 g');
+X('Fromage de la fondue','fon',120,'portions',1,'1 portion ≈ 120 g de fromage');
+X('Cubes de pain (fondue)','pai',10,'cubes',10,'1 cube ≈ 10 g');
+X('Tartiflette','tar',450,'assiettes',1,'1 assiette bien garnie ≈ 450 g');
+X('Pizza','piz',55,'parts (1/6 de pizza)',6,'1 part = 1/6 de pizza ≈ 55 g');
+X('Burger','bur',250,'burgers',1,'1 burger ≈ 250 g');
+X('Frites','fri',150,'portions',1,'1 portion ≈ 150 g');
+X('Pâtes (carbonara, bolognaise…)','pat',400,'assiettes',1,'1 assiette ≈ 400 g');
+X('Kebab','kbb',350,'kebabs',1,'1 kebab ≈ 350 g');
+X('Plat avec accompagnement','plt',450,'plats',1,'1 plat ≈ 450 g');
+X('Dessert au restaurant','des',130,'desserts',1,'1 dessert ≈ 130 g');
+const xId=n=>XI.findIndex(x=>x.n===n);
+const XEV={
+ noel:{t:'Noël',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Foie gras','Toasts ou pain (foie gras)','Confiture de figue','Saumon fumé','Blinis','Crème (blinis)','Huîtres','Gratin de fruits de mer','Dinde rôtie','Marrons','Gratin dauphinois','Haricots verts','Sauce','Fromages (plateau)','Pain (fromages)','Bûche de Noël','Chocolats','Champagne','Vin','Bière']},
+ nvan:{t:'Nouvel An',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Menu : entrée du gourmet','Menu : soufflé de poisson, sauce crustacés','Menu : sorbet pomme Calvados','Menu : chapon farci, risotto, carottes','Menu : fromage blanc à la crème','Menu : chou craquelin à la praline',"Menu : soupe à l'oignon et pain",'Chocolats','Champagne','Vin']},
+ raclette:{t:'Raclette',l:['Fromage à raclette','Pommes de terre','Viande des Grisons','Jambon blanc','Rosette, coppa, lard','Salade et cornichons','Vin','Bière']},
+ fondue:{t:'Fondue',l:['Fromage de la fondue','Cubes de pain (fondue)','Pommes de terre','Viande des Grisons','Jambon blanc','Salade et cornichons','Vin']},
+ tarti:{t:'Tartiflette',l:['Tartiflette','Salade et cornichons','Vin']},
+ resto:{t:'Restaurant',l:['Pizza','Burger','Frites','Pâtes (carbonara, bolognaise…)','Kebab','Plat avec accompagnement','Dessert au restaurant','Vin','Bière','Soda']}};
+state.xe='noel';state.xs={};
+const XSG={tranches:'tranche',poignées:'poignée',canapés:'canapé',petites:'petite',toasts:'toast',cuillères:'cuillère',blinis:'blini',huîtres:'huître',louches:'louche',marrons:'marron',morceaux:'morceau',parts:'part',carrés:'carré',coupes:'coupe',verres:'verre',demis:'demi',canettes:'canette',portions:'portion',pommes:'pomme',cubes:'cube',assiettes:'assiette',burgers:'burger',kebabs:'kebab',plats:'plat',desserts:'dessert'};
+const xu=(x,n)=>{if(n>=2)return x.u;const w=x.u.split(' ');w[0]=XSG[w[0]]||w[0];if(w[0]==='petite'&&w[1])w[1]=XSG[w[1]]||w[1];return w.join(' ')};
+const xTot=(x,c)=>{const g=x.pc*c;return x.f.map((v,i)=>{const t=v*g/100;return i===0?Math.round(t):Math.round(t*10)/10})};
+function flComposer2(ctx,bk){
+  const ev=XEV[state.xe],ids=ev.l.map(xId).filter(i=>i>=0),tot=[0,0,0,0,0];let cnt=0;
+  const nf=v=>String(v).replace('.',',');
+  let h='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div style="font-weight:700;margin-bottom:6px">Quel repas ?</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+Object.keys(XEV).map(k=>'<button type="button" data-xev="'+k+'" data-fctx="'+ctx+'" aria-pressed="'+(state.xe===k)+'" style="flex:1 0 30%;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:'+(state.xe===k?'var(--accent)':'var(--surface)')+';color:'+(state.xe===k?'var(--on-accent,#fff)':'var(--fg)')+';font:inherit;font-weight:700">'+XEV[k].t+'</button>').join('')+'</div><p class="note" style="margin:0 0 6px">Coche ce que tu manges et tape le nombre. Le calcul se fait tout seul.</p>';
+  ids.forEach(i=>{const x=XI[i],c=state.xs[i],on=c!==undefined,cc=on?c:x.d,t=xTot(x,cc);
+    if(on){cnt++;for(let j=0;j<5;j++)tot[j]+=t[j]}
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-xk="'+i+'" data-fctx="'+ctx+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere">'+esc(x.n)+'<br><small style="color:var(--muted)">'+(on?fmtN(t[0])+' kcal · ':'')+esc(x.r)+'</small></span>'+(on?'<span style="display:flex;align-items:center;gap:4px;flex:none;max-width:46%"><input type="text" inputmode="decimal" data-xn="'+i+'" data-fctx="'+ctx+'" value="'+nf(c)+'" style="width:54px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:center"><small style="line-height:1.15">'+esc(xu(x,c))+'</small></span>':'')+'</div>'});
+  const tk=Math.round(tot[0]);
+  h+='<div class="wkr" style="--bc:var(--accent);margin-top:10px"><div class="wkh"><span class="wkl">Mon repas ('+cnt+' élément'+(cnt>1?'s':'')+')</span><span class="wkv">'+fmtN(tk)+' <small>kcal</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">P '+num(tot[1],0)+' g · G '+num(tot[2],0)+' g · L '+num(tot[3],0)+' g · F '+num(tot[4],0)+' g · '+(cnt?(tk<=bk?'rentre dans le budget':fmtN(tk-Math.max(bk,0))+' kcal au-dessus du budget'):'coche pour calculer')+'</span></div></div>';
+  h+='<button type="button" data-xadd="1" data-fctx="'+ctx+'"'+(cnt?'':' disabled')+' style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;opacity:'+(cnt?1:.4)+'">Ajouter à ma journée</button></div>';
+  return h}
+(function(){
+  const redo=c=>{OPEN['j-libre']=true;try{lsw('cp-open',OPEN)}catch(e){}if(c==='w')renderWeek();else renderDay()};
+  document.addEventListener('change',e=>{
+    const t=e.target;if(!t.dataset)return;
+    if(t.dataset.xk!==undefined){const i=+t.dataset.xk;if(t.checked)state.xs[i]=XI[i].d;else delete state.xs[i];redo(t.dataset.fctx)}
+    else if(t.dataset.xn!==undefined){const v=parseFloat(String(t.value).replace(',','.'));state.xs[+t.dataset.xn]=isFinite(v)?Math.max(0,Math.min(99,v)):XI[+t.dataset.xn].d;redo(t.dataset.fctx)}});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-xev],[data-xadd]');if(!b)return;
+    const c=b.dataset.fctx;
+    if(b.dataset.xev){state.xe=b.dataset.xev;state.xs={};redo(c);return}
+    const ids=Object.keys(state.xs).filter(k=>state.xs[k]>0);if(!ids.length)return;
+    ids.forEach(k=>{const x=XI[+k],n=state.xs[k],t=xTot(x,n),en={x:x.n+' : '+String(n).replace('.',',')+' '+xu(x,n),k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1};
+      if(c==='w'){en.sl=state.fsl;WEEK[state.wd].push(en)}else DAY[state.fsl].push(en)});
+    if(c==='w')saveWeek();else saveDay();
+    const n=ids.length;state.xs={};redo(c);if(window.toast)toast('✓ '+n+' élément'+(n>1?'s':'')+' ajouté'+(n>1?'s':''))});
 })();
 function flDays(){const n=new Date(),k=new Set();for(let i=0;i<7;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)),wk=WEEKS[flIso(mon)],di=(d.getDay()+6)%7;if(wk&&wk[di]&&wk[di].some(e=>e.fl))k.add(i)}return k.size}
 
@@ -6325,7 +6444,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 298 (repas de fête à cocher)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 302 (repas spéciaux au nombre)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
