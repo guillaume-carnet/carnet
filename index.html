@@ -4127,7 +4127,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=314;
+const APPV=315;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5891,9 +5891,9 @@ function bodyAnalysis(){
   o.maigre=o.mg?L.w-o.mg:0;o.ffmi=o.maigre?o.maigre/(H*H):0;
   o.whtr=S.t?S.t/BODY.h:0;o.pkg=T.p/S.a7;o.T=T;
   o.tdee=S.bmr?S.bmr*BODY.act:0;
+  {const rt=realTDEE();o.real=rt.ok?rt.C:null}
   o.bal=o.tdee?o.kc-(o.real||o.tdee):null;
   o.balKg=o.bal===null?null:o.bal*7/7700;
-  {const rt=realTDEE();o.real=rt.ok?rt.C:null}
   const f0=S.am.find(x=>x.b),m0=S.am.find(x=>x.m);
   o.dFat=(f0&&o.mg)?o.mg-mgOf(f0):null;o.fatFrom=f0?f0.d:'';
   o.dMus=(m0&&L.m)?L.m-m0.m:null;
@@ -6546,7 +6546,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 314 (ecart calcule sur la depense reelle)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 315 (ecart sur la depense reelle corrige)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
