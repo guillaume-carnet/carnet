@@ -4127,7 +4127,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=308;
+const APPV=310;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4583,7 +4583,7 @@ function realTDEE(){
     return r};
 })();
 /* v294 : Repas libres (raclette, fêtes, restaurant) + budget du repas libre */
-const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[450,7,3,44,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[140,3,13,8,1.5],hv:[30,2,4,.2,3],sau:[100,1,6,8,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],gri:[150,32,.5,2.5,0],jbl:[110,20,1,3,0],ros:[380,25,1,30,0],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0]};
+const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[450,7,3,44,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[140,3,13,8,1.5],hv:[30,2,4,.2,3],sau:[100,1,6,8,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],gri:[150,32,.5,2.5,0],jbl:[110,20,1,3,0],ros:[380,25,1,30,0],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0],bpo:[105,21,1,2,0],cz:[450,24,2,38,0],bc:[122,21,.5,4,0]};
 const FLP=[
 {g:'Raclette, fondue, tartiflette',m:[
  {n:'Raclette',c:[['fro',100,150,200],['pdt',200,300,350],['cha',40,80,100],['sal',50,80,100]],lab:['4 tranches','6 tranches','8 tranches']},
@@ -4766,6 +4766,9 @@ X('Pommes de terre','pdt',100,'pommes de terre',4,'1 moyenne cuite ≈ 100 g');
 X('Viande des Grisons','gri',15,'tranches',4,'1 tranche fine ≈ 15 g');
 X('Jambon blanc','jbl',25,'tranches',2,'1 tranche ≈ 25 g');
 X('Rosette, coppa, lard','ros',12,'tranches',3,'1 tranche ≈ 12 g (plus gras)');
+X('Blanc de poulet (tranches fines)','bpo',25,'tranches',3,'1 tranche fine ≈ 25 g');
+X('Chorizo','cz',8,'tranches',4,'1 tranche ≈ 8 g');
+X('Bacon fumé Carrefour','bc',24,'tranches',3,'1 tranche ≈ 24 g (bacon fumé Carrefour)');
 X('Salade et cornichons','sal',80,'petites assiettes',1,'1 petite assiette ≈ 80 g');
 X('Fromage de la fondue','fon',120,'portions',1,'1 portion ≈ 120 g de fromage');
 X('Cubes de pain (fondue)','pai',10,'cubes',10,'1 cube ≈ 10 g');
@@ -4781,7 +4784,7 @@ const xId=n=>XI.findIndex(x=>x.n===n);
 const XEV={
  noel:{t:'Noël',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Foie gras','Toasts ou pain (foie gras)','Confiture de figue','Saumon fumé','Blinis','Crème (blinis)','Huîtres','Gratin de fruits de mer','Dinde rôtie','Marrons','Gratin dauphinois','Haricots verts','Sauce','Fromages (plateau)','Pain (fromages)','Bûche de Noël','Chocolats','Champagne','Vin','Bière']},
  nvan:{t:'Nouvel An',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Menu : entrée du gourmet','Menu : soufflé de poisson, sauce crustacés','Menu : sorbet pomme Calvados','Menu : chapon farci, risotto, carottes','Menu : fromage blanc à la crème','Menu : chou craquelin à la praline',"Menu : soupe à l'oignon et pain",'Chocolats','Champagne','Vin']},
- raclette:{t:'Raclette',l:['Fromage à raclette','Pommes de terre','Viande des Grisons','Jambon blanc','Rosette, coppa, lard','Salade et cornichons','Vin','Bière']},
+ raclette:{t:'Raclette',l:['Fromage à raclette','Pommes de terre','Viande des Grisons','Jambon blanc','Blanc de poulet (tranches fines)','Rosette, coppa, lard','Chorizo','Bacon fumé Carrefour','Salade et cornichons','Vin','Bière']},
  fondue:{t:'Fondue',l:['Fromage de la fondue','Cubes de pain (fondue)','Pommes de terre','Viande des Grisons','Jambon blanc','Salade et cornichons','Vin']},
  tarti:{t:'Tartiflette',l:['Tartiflette','Salade et cornichons','Vin']},
  resto:{t:'Restaurant',l:['Pizza','Burger','Frites','Pâtes (carbonara, bolognaise…)','Kebab','Plat avec accompagnement','Dessert au restaurant','Vin','Bière','Soda']}};
@@ -6521,7 +6524,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 308 (couleur fibres et doublon wrap)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 310 (bacon Carrefour)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
