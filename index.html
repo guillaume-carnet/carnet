@@ -4127,7 +4127,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=313;
+const APPV=314;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5891,7 +5891,7 @@ function bodyAnalysis(){
   o.maigre=o.mg?L.w-o.mg:0;o.ffmi=o.maigre?o.maigre/(H*H):0;
   o.whtr=S.t?S.t/BODY.h:0;o.pkg=T.p/S.a7;o.T=T;
   o.tdee=S.bmr?S.bmr*BODY.act:0;
-  o.bal=o.tdee?o.kc-o.tdee:null;
+  o.bal=o.tdee?o.kc-(o.real||o.tdee):null;
   o.balKg=o.bal===null?null:o.bal*7/7700;
   {const rt=realTDEE();o.real=rt.ok?rt.C:null}
   const f0=S.am.find(x=>x.b),m0=S.am.find(x=>x.m);
@@ -5956,8 +5956,8 @@ function renderWeight(){
      +(o.whtr?'<div><b>'+num(o.whtr,2)+'</b><span>Taille / hauteur (repère 0,50)</span></div>':'')
      +'<div><b>'+num(o.pkg,2)+' g/kg</b><span>Protéines ('+o.T.p+' g)</span></div></div>',true);
     if(o.tdee)h+=blk('w-cal','flame','Calories et métabolisme','dépense estimée',
-     '<div class="kv"><div><b>'+Math.round(o.S.bmr)+'</b><span>Métabolisme de base (balance)</span></div><div><b>'+Math.round(o.tdee)+'</b><span>Dépense estimée ×'+num(BODY.act,3)+'</span></div><div><b>'+o.kc+'</b><span>Calories mangées (palier)</span></div><div><b>'+(o.bal>0?'+':'')+Math.round(o.bal)+'</b><span>Écart estimé par jour</span></div>'
-     +(o.real?'<div><b>'+Math.round(o.real)+'</b><span>Dépense réelle estimée par ta tendance</span></div>':'')+'</div><p class="note" style="margin:0">La balance surestime souvent le métabolisme : si ta dépense réelle est plus basse que l\'estimée, fie-toi à la réelle.</p>',false);
+     '<div class="kv"><div><b>'+Math.round(o.S.bmr)+'</b><span>Métabolisme de base (balance)</span></div><div><b>'+Math.round(o.tdee)+'</b><span>Formule ×'+num(BODY.act,3)+(o.real?' (moins fiable)':'')+'</span></div><div><b>'+o.kc+'</b><span>Calories mangées (palier)</span></div><div><b>'+(o.bal>0?'+':'')+Math.round(o.bal)+'</b><span>Écart par jour (palier − dépense réelle)</span></div>'
+     +(o.real?'<div><b>'+Math.round(o.real)+'</b><span>Dépense réelle (méthodes combinées)</span></div>':'')+'</div><p class="note" style="margin:0">La balance surestime souvent le métabolisme : si ta dépense réelle est plus basse que l\'estimée, fie-toi à la réelle.</p>',false);
     h+=blk('w-al','bulb','Alertes et conseils',alerts(o).length+' points',
      '<div class="crs">'+alerts(o).map(a=>'<div class="al al-'+a[0]+'">'+esc(a[1])+'</div>').join('')+'</div>',true);
   }
@@ -6546,7 +6546,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 313 (maintien plus fiable)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 314 (ecart calcule sur la depense reelle)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
