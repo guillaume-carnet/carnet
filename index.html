@@ -241,6 +241,9 @@ button.ck-main{font:inherit; font-size:17px; font-weight:600; min-height:52px; b
 .fm label{display:grid; gap:4px; font-size:12.5px; color:var(--muted)}
 .fm input,.fm select,.fm textarea,.bk textarea{font:inherit; min-height:44px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; min-width:0}
 .fm .g5{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+.fm .g5 input,.g5 input,.pfg input{padding:6px 2px!important; text-align:center; font-weight:600; font-size:16px}
+.fm .g5 label,.pfg label{text-align:center; min-width:0}
+#mm,#fm{padding-left:10px!important; padding-right:26px!important; font-size:15px!important; text-overflow:clip}
 .fm .g2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .fm .g2>label,.fm label{min-width:0}
 .fm input,.fm select{height:46px; box-sizing:border-box; max-width:100%; -webkit-appearance:none; appearance:none; margin:0}
@@ -566,9 +569,9 @@ body{transition:background-color .25s}
 :root{--acc2:#9B3FE0}
 :root[data-tab="rec"]{--acc2:#E63462}:root[data-tab="jr"]{--acc2:#9B3FE0}:root[data-tab="sem"]{--acc2:#D6409F}:root[data-tab="crs"]{--acc2:#7A3FE0}:root[data-tab="plus"]{--acc2:#2F6FED}
 /* ===== Habillage v98 : bandeaux de couleur, cartes en relief, boutons pleins ===== */
-:is(#day,#week,#history,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2,.hhead{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--accent),var(--acc2,#9B3FE0));color:var(--on-accent);border-radius:26px;padding:22px 20px;margin:12px 0 14px;box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 38%,transparent)}
-:is(#day,#week,#history,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2{font-family:var(--f-display);font-weight:800;font-size:32px;letter-spacing:-.02em;line-height:1.05}
-:is(#day,#week,#history,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2::after,.hhead::after{content:"";position:absolute;right:-34px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
+:is(#day,#week,#history,#recap,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2,.hhead{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--accent),var(--acc2,#9B3FE0));color:var(--on-accent);border-radius:26px;padding:22px 20px;margin:12px 0 14px;box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 38%,transparent)}
+:is(#day,#week,#history,#recap,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2{font-family:var(--f-display);font-weight:800;font-size:32px;letter-spacing:-.02em;line-height:1.05}
+:is(#day,#week,#history,#recap,#fridge,#courses,#activity,#weight,#addr,#myfoods,#bak,#freq,#me)>h2::after,.hhead::after{content:"";position:absolute;right:-34px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
 .hhead{margin-top:14px}
 .hhead h2{color:inherit;font-size:30px;font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
 .hhead .chip2{background:rgba(255,255,255,.24);color:inherit;border:0;position:relative;z-index:1;font-weight:700}
@@ -795,6 +798,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 /* Historique */
 .hsum{background:var(--surface)!important;padding:14px!important}
 .wkv-sum{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--surface);font-weight:700;font-size:14.5px;line-height:1.35}
+.rcd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;vertical-align:baseline}.rcb{background:#3F51E0}.rco{background:#E08A2E}
+.rcg{width:100%;height:auto;display:block;margin:4px 0 8px}
+.wkk th{text-align:left;font-weight:600;color:var(--muted)}.wkk td{text-align:right;font-weight:700}
+.wkt thead th:first-child{text-align:left}.wkt .wka td,.wkt .wka th{color:var(--accent)}
+.mt-recap{background:linear-gradient(135deg,#5B4BDB,#8B5CF6)!important}
+.wkt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:6px}
+.wkt th,.wkt td{padding:5px 2px;text-align:center;border-bottom:1px solid var(--line)}
+.wkt thead th{font-size:11px;color:var(--muted);font-weight:700}
+.wkt tbody th{text-align:left;font-weight:700;padding-left:2px}
+.wkt td{font-weight:600}.wkt .wkx{color:#E08A2E;font-weight:800}
+.wkt tr.nil td,.wkt tr.nil th{opacity:.45}
+.wkt .wka th,.wkt .wka td{border-top:2px solid var(--line);border-bottom:0;font-weight:800}
 .wkr{margin:0 0 10px;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:0 4px 10px rgba(20,26,60,.07)}
 .wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .wkl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -1211,6 +1226,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
   <section id="help" class="panel" hidden></section>
   <section id="home" class="panel" hidden></section>
   <section id="history" class="panel" hidden></section>
+  <section id="recap" class="panel" hidden></section>
   <section id="myfoods" class="panel" hidden></section>
   <section id="fridge" class="panel" hidden></section>
   <section id="addr" class="panel" hidden></section>
@@ -3721,11 +3737,12 @@ const ICONS={"rec": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M
 const VIEWS=[['ajd','Accueil'],['rec','Recettes'],['jr','Journée'],['sem','Semaine'],['crs','Courses']];
 ICONS.ajd='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
 const MI={"moi": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6\"/></svg>", "hist": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2\"/></svg>", "poids": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"4\"/><path d=\"M8.5 10a4.5 3 0 0 1 7 0M12 10l1.6-1.8\"/></svg>", "act": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20c-1.5 0-2-1.4-1.6-3l1.5-5c.5-1.7.8-3.5.6-5.3C7.4 4.6 8.6 3.5 10 4c1.2.5 1.6 2 1.4 3.6-.2 1.6-1 3.2-1 5 0 2.5 1.6 3.4 3.6 4.4\"/></svg>", "frg": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"3\"/><path d=\"M6 10h12M9 6v2M9 13v3\"/></svg>", "new": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 8v8M8 12h8\"/></svg>", "aide": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5M12 17h.01\"/></svg>", "sav": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v10M8 10l4 4 4-4M5 18h14\"/></svg>"},MLAB={moi:'Moi',hist:'Historique',poids:'Poids',act:'Pas',prog:'Programme',fix:'Corriger un jour',frg:'Frigo',new:'Mes recettes et aliments',imp:'Importer',sav:'Sauvegarde',aide:'Mode d\'emploi'},MSUB={aide:'Comment tout utiliser',moi:'Infos et objectifs',prog:'Séances, charges, repères',imp:'Captures, Hevy, produits',fix:'Pas, poids, séances, repas'};
+MI.recap='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>';
 MI.prog='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>';
 MI.fix='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>';
 MI.imp='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
-const MORE=[['moi','Moi'],['hist','Historique'],['poids','Poids'],['act','Pas'],['prog','Programme'],['fix','Corriger un jour'],['frg','Frigo'],['new','Mes recettes et aliments'],['imp','Importer'],['sav','Sauvegarde'],['aide','Mode d\'emploi']];
-const MGRP={hist:'Suivi',frg:'Cuisine',imp:'Données',aide:'Aide'};
+const MORE=[['moi','Moi'],['recap','Récap global'],['hist','Historique'],['poids','Poids'],['act','Pas'],['prog','Programme'],['fix','Corriger un jour'],['frg','Frigo'],['new','Mes recettes et aliments'],['imp','Importer'],['sav','Sauvegarde'],['aide','Mode d\'emploi']];
+const MGRP={recap:'Suivi',frg:'Cuisine',imp:'Données',aide:'Aide'};
 if(!VIEWS.some(v=>v[0]===state.view)&&!MORE.some(m=>m[0]===state.view)&&state.view!=='mes')state.view='ajd';
 const secT=(t,sm)=>'<div class="sech" style="margin:18px 0 8px"><h3>'+t+'</h3>'+(sm?'<small>'+sm+'</small>':'')+'</div>';
 const addSeg=v=>'<div class="seg2"><button type="button" data-hgo="new" class="'+(v==='new'?'on':'')+'">Une recette</button><button type="button" data-hgo="mes" class="'+(v==='mes'?'on':'')+'">Un aliment</button></div>';
@@ -3745,7 +3762,7 @@ function renderViews(){
   if(rec&&state.mcalc!=null){state.mcrows=null;render()}
   $('chips').hidden=!rec;document.querySelector('.tools').hidden=!rec;$('count').hidden=!rec;$('grid').hidden=!rec;
   $('empty').hidden=!rec||document.querySelectorAll('#grid .card').length>0;
-  const map={aide:'help',ajd:'home',hist:'history',frg:'fridge',jr:'day',sem:'week',crs:'courses',act:'activity',poids:'weight',new:'addr',frq:'freq',sav:'bak',mes:'myfoods',moi:'me',prog:'prog',imp:'imp',fix:'fix'};
+  const map={aide:'help',ajd:'home',hist:'history',recap:'recap',frg:'fridge',jr:'day',sem:'week',crs:'courses',act:'activity',poids:'weight',new:'addr',frq:'freq',sav:'bak',mes:'myfoods',moi:'me',prog:'prog',imp:'imp',fix:'fix'};
   Object.keys(map).forEach(k=>{$(map[k]).hidden=state.view!==k});
   if(state.view==='jr')renderDay();
   if(state.view==='sem')renderWeek();
@@ -3759,6 +3776,7 @@ function renderViews(){
   if(state.view==='ajd')renderHome();
   if(state.view==='mes')renderMy();
   if(state.view==='hist')renderHist();
+  if(state.view==='recap')renderRecap();
   if(state.view==='frg')renderFridge();
   if(state.view==='new')renderAdd();
   if(state.view==='frq')renderFreq();
@@ -4226,7 +4244,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=328;
+const APPV=332;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4575,6 +4593,72 @@ function fzOk(r,q){
     }catch(e){}
     return r};
 })();
+
+
+/* ===== v330 : Récap global (section à part) ===== */
+function renderRecap(){
+  const root=$('recap');if(!root)return;
+  const N1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',','),sg=(q,d)=>(q>0?'+':q<0?'−':'')+(d?N1(Math.abs(q)):fmtN(Math.abs(Math.round(q))));
+  const td=today(),T=targets(td),pd=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate());
+  const ar=(q,d)=>q>0?'↑ '+sg(q,d).replace('+',''):q<0?'↓ '+sg(q,d).replace('−',''):'= ',dot=ok=>'<i class="rcd '+(ok?'rcb':'rco')+'"></i>';
+  const card=(t,sub,body)=>'<div class="wkr wkt-w"><div class="wkh"><span class="wkl">'+t+'</span>'+(sub?'<span class="wkd">'+sub+'</span>':'')+'</div>'+body+'</div>';
+  const kv=rows=>'<table class="wkt wkk"><tbody>'+rows.filter(Boolean).map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('')+'</tbody></table>';
+  const nt=t=>'<p class="note" style="margin:6px 0 0;font-size:11.5px">'+t+'</p>';
+  let A=null;try{A=bodyAnalysis()}catch(e){}
+  let cur=-1;PAL_START.forEach(([d],i)=>{if(td>=d)cur=i});
+  const nx=PAL_START[cur+1],dleft=d=>Math.round((new Date(d+'T00:00:00')-new Date(td+'T00:00:00'))/864e5);
+  /* semaines */
+  const n=new Date(),dw=(n.getDay()+6)%7,WK=[];
+  for(let i=5;i>=0;i--){const all=[];for(let j=0;j<7;j++)all.push(iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-dw-7*i+j)));WK.push({all,cur:i===0,st:wkStat(all,td)})}
+  WK.forEach(w=>{const t=WT.filter(x=>x.t>0&&w.all.indexOf(x.d)>=0).sort((p,q)=>p.d<q.d?-1:1);w.t=t.length?t[t.length-1].t:null});
+  let h='<h2>Récap global</h2><p class="note">L\'essentiel en un coup d\'œil. Tout se met à jour tout seul.</p>';
+  /* 0. verdict */
+  const lw=WK[WK.length-1].st,pwk=WK[WK.length-2].st,cw=pwk.st!==null&&lw.st!==null?lw.st-pwk.st:null;
+  if(A){const S=A.S,V=[];let warn=false;
+    if(S.rate===null)V.push('Pas encore assez de pesées du matin pour voir ta tendance : pèse-toi chaque matin.');
+    else if(S.rate<-0.25)V.push('Ton poids baisse de '+N1(Math.abs(S.rate))+' kg par semaine : tu es encore sous ton maintien, monter les calories est la bonne chose.');
+    else if(S.rate<=0.25)V.push('Ton poids est stable : tu es proche de ton maintien.');
+    else{V.push('Ton poids monte de '+N1(S.rate)+' kg par semaine : ne monte pas le palier tout de suite.');warn=true}
+    const old=WK.filter(w=>w.st.st!==null);
+    if(old.length>=3&&old[0].st.st>0&&old[old.length-1].st.st<old[0].st.st*0.85){V.push('Tes pas ont beaucoup baissé ('+fmtN(Math.round(old[0].st.st))+' → '+fmtN(Math.round(old[old.length-1].st.st))+' par jour) : essaie de remonter.');warn=true}
+    const fw=WK.slice().reverse().find(w=>!w.cur&&w.st.l!==null);
+    if(fw&&fw.st.l>targets(fw.all[0]).l+3){V.push('Tes lipides sont un peu hauts ('+Math.round(fw.st.l)+' g pour '+targets(fw.all[0]).l+' g max).');warn=true}
+    h+='<div class="al '+(warn?'al-warn':'al-info')+'" style="margin:0 0 12px"><b>En clair :</b> '+V.join(' ')+'</div>'}
+  /* 1. priorités */
+  if(A){const S=A.S;
+    const tw=WK.filter(w=>w.t!==null),dt=tw.length>=2?Math.round((tw[tw.length-1].t-tw[tw.length-2].t)*10)/10:null;
+    h+=card('À surveiller en priorité','',kv([
+      ['Moyenne de poids sur 7 jours',N1(S.a7)+' kg'],
+      S.rate!==null?['Tendance '+dot(S.rate>=-0.6&&S.rate<=0.3),ar(Math.round(S.rate*10)/10,1)+' kg / semaine']:['Tendance','pas assez de pesées'],
+      S.t?['Tour de taille '+(dt!==null?dot(dt<=0):''),N1(S.t)+' cm'+(dt!==null?' ('+ar(dt,1)+' cm vs semaine d\'avant)':'')]:null,
+      cw!==null?['Pas par jour '+dot(cw>=0||lw.st>=7000),fmtN(Math.round(lw.st))+' ('+ar(Math.round(cw),0)+' vs semaine d\'avant)']:null,
+      ['Palier actuel',fmtN(T.k)+' kcal'+(nx&&PALIERS[nx[1]]?' · '+fmtN(PALIERS[nx[1]].k)+' le '+fdate(nx[0]).slice(0,5):' · dernier palier')],
+      td<'2027-01-11'?['Prochaine décision','lundi 11 janv. (dans '+dleft('2027-01-11')+' j)']:null])+nt('<i class="rcd rcb"></i> bien · <i class="rcd rco"></i> à surveiller. Tendance et taille avec « ↓ » : tu perds du poids et du ventre.'))}
+  /* 2. alimentation par semaine */
+  let seen=false;const tw0=w=>targets(w.all[0]);
+  const R1=WK.map(w=>{const S=w.st,has=S.n>0;if(has)seen=true;if(!seen)return '';
+    return '<tr'+(w.cur?' class="wka"':'')+'><th>'+fdate(w.all[0]).slice(0,5)+(w.cur?'*':'')+'</th><td'+(S.k!==null&&Math.abs(S.k-tw0(w).k)>100?' class="wkx"':'')+'>'+(S.k!==null?fmtN(Math.round(S.k)):'–')+'</td><td'+(S.p!==null&&S.p<tw0(w).p*0.95?' class="wkx"':'')+'>'+(S.p!==null?Math.round(S.p):'–')+'</td><td>'+(S.g!==null?Math.round(S.g):'–')+'</td><td'+(S.l!==null&&S.l>tw0(w).l+0.5?' class="wkx"':'')+'>'+(S.l!==null?Math.round(S.l):'–')+'</td><td'+(S.f!==null&&S.f<tw0(w).f?' class="wkx"':'')+'>'+(S.f!==null?Math.round(S.f):'–')+'</td></tr>'}).join('');
+  h+=card('Alimentation','moyenne par jour','<table class="wkt"><thead><tr><th>Lundi</th><th>kcal</th><th>P</th><th>G</th><th>L</th><th>F</th></tr></thead><tbody>'+R1+'</tbody></table>'+nt('<b class="wkx">Orange</b> = loin de l\'objectif de cette semaine-là (kcal à plus de 100, protéines ou fibres en dessous, lipides au-dessus). Objectif du jour : '+fmtN(T.k)+' kcal · P '+T.p+' · L max '+T.l+' · F '+T.f+'. * semaine en cours (jours finis seulement).'));
+  /* 3. corps et activité par semaine */
+  let pw=null;seen=false;
+  const R2=WK.map(w=>{const S=w.st,has=S.n>0||S.w!==null;if(has)seen=true;if(!seen)return '';let dl='–';if(S.w!==null&&pw!==null)dl=ar(Math.round((S.w-pw)*10)/10,1);if(S.w!==null)pw=S.w;
+    return '<tr'+(w.cur?' class="wka"':'')+'><th>'+fdate(w.all[0]).slice(0,5)+(w.cur?'*':'')+'</th><td>'+(S.w!==null?N1(S.w):'–')+'</td><td>'+dl+'</td><td>'+(w.t!==null?N1(w.t):'–')+'</td><td>'+(S.st!==null?fmtN(Math.round(S.st)):'–')+'</td><td>'+(S.ses>0?S.ses:'–')+'</td></tr>'}).join('');
+  const pts=WK.filter(w=>w.st.w!==null);let chart='';
+  if(pts.length>=2){const vs=pts.map(w=>w.st.w),mn=Math.min(...vs)-0.4,mx=Math.max(...vs)+0.4,X=i=>30+i*(240/(pts.length-1)),Y=v=>14+(mx-v)/(mx-mn)*56;
+    chart='<svg viewBox="0 0 300 96" class="rcg" role="img" aria-label="Poids moyen par semaine"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="'+pts.map((w,i)=>X(i).toFixed(1)+','+Y(w.st.w).toFixed(1)).join(' ')+'"/>'+pts.map((w,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(w.st.w).toFixed(1)+'" r="3.5" fill="var(--accent)"/><text x="'+X(i).toFixed(1)+'" y="'+(Y(w.st.w)-8).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+N1(w.st.w)+'</text><text x="'+X(i).toFixed(1)+'" y="90" text-anchor="middle" font-size="10" fill="var(--muted)">'+fdate(w.all[0]).slice(0,5)+'</text>').join('')+'</svg>'}
+  h+=card('Corps et activité','par semaine',chart+'<table class="wkt"><thead><tr><th>Lundi</th><th>Kg</th><th>Δ</th><th>Taille</th><th>Pas</th><th>Séances</th></tr></thead><tbody>'+R2+'</tbody></table>'+nt('Le graphique montre ton poids moyen de chaque semaine : une courbe qui descend = tu perds du poids. Δ : ↓ = moins lourd que la semaine d\'avant. Taille en cm (dernière mesure de la semaine). Pas = moyenne par jour.'));
+  /* 4. corps détail */
+  if(A){const L=A.L,S=A.S;
+    h+=card('Dernière pesée','du '+fdate(L.d).slice(0,5),kv([['Poids du matin',N1(L.w)+' kg'],L.b?['Graisse',N1(L.b)+' %']:null,L.m?['Muscle',N1(L.m)+' kg']:null,L.wa?['Eau',N1(L.wa)+' %']:null,A.real?['Dépense réelle estimée',fmtN(Math.round(A.real))+' kcal / jour']:null,(A.bal!==null&&A.bal!==undefined&&A.real)?['Écart palier / dépense',sg(A.bal,0)+' kcal / jour']:null])+nt('Graisse, muscle et eau varient d\'un jour à l\'autre : regarde la tendance sur 3 à 4 semaines, pas une pesée.'))}
+  /* 5. paliers */
+  const pr=PAL_START.map(([d,k],i)=>{const p=PALIERS[k];if(!p)return '';return '<tr'+(i===cur?' class="wka"':'')+'><th>'+fdate(d).slice(0,5)+'</th><td>'+fmtN(p.k)+' kcal</td><td>'+Math.round(p.g)+' g</td><td>'+(i===cur?'en cours':i<cur?'fait':'')+'</td></tr>'}).join('');
+  h+=card('Plan des paliers','+100 kcal par semaine','<table class="wkt"><thead><tr><th>Dès le</th><th>kcal</th><th>Gluc.</th><th></th></tr></thead><tbody>'+pr+'</tbody></table>'+nt('Après le dernier palier, tu restes dessus jusqu\'à ta décision.'));
+  /* 6. décision */
+  if(td<'2027-01-12'){
+    h+=card('Décision du 11 janvier','après 2 semaines à 2400',
+     '<table class="wkt wkk"><tbody><tr><th>Moyenne en baisse de plus de 0,2 kg / semaine</th><td>passer à 2500</td></tr><tr><th>Poids stable</th><td>2400 = maintien</td></tr><tr><th>Poids en hausse</th><td>rester ou baisser</td></tr></tbody></table>'
+     +nt('<b>Chaque dimanche :</b> moyenne de poids · tour de taille · charges Hevy.'))}
+  root.innerHTML=h}
 
 /* ===== v283 : semaine après semaine (Historique) ===== */
 (function(){
@@ -6132,6 +6216,15 @@ function wkStat(all,td){
   return{n:dn.length,k:av('k'),p:av('p'),g:av('g'),l:av('l'),f:av('f'),st:sd.length?sd.reduce((a,b)=>a+b,0)/sd.length:null,
     w:ws.length?ws.reduce((q,x)=>q+x.w,0)/ws.length:null,nw:ws.length,b:((a)=>a.length?a.reduce((q,x)=>q+x.b,0)/a.length:null)(ws.filter(x=>x.b>0)),m:((a)=>a.length?a.reduce((q,x)=>q+x.m,0)/a.length:null)(ws.filter(x=>x.m>0)),ses:dd.reduce((t,d)=>t+(((ACT[d]||{}).ses)||[]).length,0),wat:wt.length?wt.reduce((a,b)=>a+b,0)/wt.length:null,nwat:wt.length}
 }
+function wkTable(W,T0,C){
+  const JL=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],dn=d=>d<W.td&&LOG[d]&&LOG[d].k>0;
+  if(!W.full.some(dn))return '';
+  const wm=d=>{const x=WT.filter(y=>y.d===d&&!y.s&&y.w>0)[0];return x?num(x.w,1):'–'};
+  const rows=W.full.map((d,i)=>{const l=dn(d)?LOG[d]:null,t=targets(d),st=(ACT[d]||{}).st||0;
+    if(!l)return '<tr class="nil"><th>'+JL[i]+'</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>'+(st?fmtN(st):'–')+'</td><td>'+wm(d)+'</td></tr>';
+    return '<tr><th>'+JL[i]+'</th><td'+(Math.abs(l.k-t.k)>100?' class="wkx"':'')+'>'+fmtN(Math.round(l.k))+'</td><td'+(l.p<t.p*0.95?' class="wkx"':'')+'>'+Math.round(l.p)+'</td><td>'+Math.round(l.g)+'</td><td'+(l.l>t.l+0.5?' class="wkx"':'')+'>'+Math.round(l.l)+'</td><td>'+num(l.f||0,0)+'</td><td>'+(st?fmtN(st):'–')+'</td><td>'+wm(d)+'</td></tr>'}).join('');
+  const av=C&&C.k!==null?'<tr class="wka"><th>Moy.</th><td>'+fmtN(Math.round(C.k))+'</td><td>'+Math.round(C.p)+'</td><td>'+Math.round(C.g||0)+'</td><td>'+Math.round(C.l)+'</td><td>'+num(C.f,0)+'</td><td>'+(C.st!==null?fmtN(Math.round(C.st)):'–')+'</td><td>'+(C.w!==null?num(C.w,1):'–')+'</td></tr>':'';
+  return '<div class="wkr wkt-w"><div class="wkh"><span class="wkl">Récap jour par jour</span></div><table class="wkt"><thead><tr><th></th><th>kcal</th><th>P</th><th>G</th><th>L</th><th>F</th><th>Pas</th><th>Kg</th></tr></thead><tbody>'+rows+av+'</tbody></table><p class="note" style="margin:6px 0 0;font-size:11.5px">Orange : kcal à plus de 100 du palier, protéines sous l\'objectif, lipides au-dessus. Kg = pesée du matin.</p></div>'}
 function wkVisual(W){
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
     pv=W.full.map(d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-7);return iso(x)}),
@@ -6156,6 +6249,7 @@ function wkVisual(W){
   if(C.st!==null)h+=row('Pas',fmtN(Math.round(C.st)),'/ jour',(typeof GOAL!=='undefined'&&GOAL>0)?pc(C.st,GOAL):null,'#E08A2E','<span>'+(typeof GOAL!=='undefined'&&GOAL>0?'objectif '+fmtN(GOAL):'')+'</span>'+dl(C.st,P.st,0,' pas'));
   if(C.ses>0||P.ses>0)h+=row('Séances',String(C.ses),C.ses>1?'cette semaine':'cette semaine',null,'#E08A2E','<span>semaine d\'avant : '+P.ses+'</span>');
   if(C.wat!==null)h+=row('Eau',num(C.wat/1000,1),'L / jour',(typeof WGOAL!=='undefined'&&WGOAL>0)?pc(C.wat,WGOAL):null,'var(--m-f)','<span>moyenne sur '+C.nwat+' jour'+(C.nwat>1?'s':'')+' où tu l\'as notée</span>');
+  h+=wkTable(W,T0,C);
   return h;
 }
 function wkWin(){const pd=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate()),n=new Date(),td=iso(n),dw=(n.getDay()+6)%7,last=dw===0,m0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-dw-(last?7:0)),all=[];
@@ -6645,7 +6739,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 328 (scan : plus de lecture en boucle)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 332 (recap : verdict et graphique)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6751,7 +6845,7 @@ document.addEventListener('submit',e=>{const s0=snap();setTimeout(()=>{if(snap()
 
 /* ===== actualisation : on reste sur l'écran en cours ===== */
 async function appRefresh(){
-  try{if(state.view!=='ajd'){const M={jr:'renderDay',sem:'renderWeek',crs:'renderCourses',rec:'render',hist:'renderHist',poids:'renderWeight',act:'renderAct',mes:'renderMy',frg:'renderFridge',sav:'renderBak'};const f=M[state.view];if(f&&typeof window[f]==='function')window[f]();renderViews()}}catch(e){}
+  try{if(state.view!=='ajd'){const M={jr:'renderDay',sem:'renderWeek',crs:'renderCourses',rec:'render',hist:'renderHist',recap:'renderRecap',poids:'renderWeight',act:'renderAct',mes:'renderMy',frg:'renderFridge',sav:'renderBak'};const f=M[state.view];if(f&&typeof window[f]==='function')window[f]();renderViews()}}catch(e){}
   try{sessionStorage.setItem('cp-rv',JSON.stringify({y:window.scrollY||0}));sessionStorage.setItem('cp-lv',state.view)}catch(e){}
   const pt=document.getElementById('ptr');if(pt){pt.textContent='Actualisation…';pt.classList.add('on')}
   if(!navigator.onLine||!location.protocol.startsWith('http')){
