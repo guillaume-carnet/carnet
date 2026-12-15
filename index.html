@@ -4216,7 +4216,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=318;
+const APPV=320;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4408,14 +4408,14 @@ function qdLabel(k){if(k===0)return 'Aujourd\'hui';if(k===1)return 'Demain';cons
     e.preventDefault();const v=b.dataset.qa;
     if(v==='x'){state.qadd=null;state.qday=0;render();return}
     const [id,sl]=v.split(':'),i=+id;
-    if(sl==='?'){state.qadd=i;render();return}
+    if(sl==='?'){state.qadd=i;state.qday=0;render();return}
     const f=POR2[i]||1,qk=state.qday||0;
     if(qk===0)DAY[sl].push({r:i,q:f});
     else{const dd=qdDate(qk),mon=(function(){const x=new Date(dd);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')})(),di=(dd.getDay()+6)%7;
       let wk=WEEKS[mon];if(!Array.isArray(wk)||wk.length!==7)wk=[[],[],[],[],[],[],[]];for(let z=0;z<7;z++)if(!Array.isArray(wk[z]))wk[z]=[];
       wk[di].push({r:i,q:f,sl:sl});WEEKS[mon]=wk;if(wMonISO(WOFF)===mon)WEEK=wk;
       const o={};Object.keys(WEEKS).forEach(k=>{if(WEEKS[k].some(x=>x.length))o[k]=WEEKS[k]});lsw('cp-weeks',o)}
-    if(qk===0)saveDay();state.qadd=null;render();
+    if(qk===0)saveDay();state.qadd=null;state.qday=0;render();
     const nm=(SLOTS.find(x=>x[0]===sl)||[0,sl])[1];if(window.toast)toast('✓ Ajouté à '+nm.toLowerCase()+(qk?' · '+qdLabel(qk):'')+(f!==1?' (×'+String(f).replace('.',',')+')':''));
   });
   document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('[data-qday]');if(!b)return;state.qday=+b.value||0;render()});
@@ -5548,7 +5548,7 @@ function rawSaveDay(){try{localStorage.setItem('cp-day',JSON.stringify(DAY))}cat
 (function(){
   let pend=null;
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-radd]');if(!a)return;e.preventDefault();
-    const i=+a.dataset.radd;state.qadd=i;state.qadj=1;render();
+    const i=+a.dataset.radd;state.qadd=i;state.qday=0;state.qadj=1;render();
     setTimeout(()=>{const b=document.querySelector('.qadd .qab');if(b&&b.scrollIntoView)b.scrollIntoView({block:'center',behavior:'smooth'})},50)},true);
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qa]');pend=null;if(!b)return;if(!state.qadj){return}
     const v=b.dataset.qa;if(v==='x'){state.qadj=0;return}const [id,sl]=v.split(':');if(sl==='?'){state.qadj=0;return}if(!SLOTS.some(x=>x[0]===sl))return;
@@ -5707,7 +5707,7 @@ document.addEventListener('click',e=>{
   if(d.fdel!==undefined){state.delc='d'+d.fdel;renderDay();return}
   if(d.fdelno!==undefined){state.delc=null;renderDay();return}
   if(d.fdelok!==undefined){FOODS.splice(+d.fdelok,1);state.delc=null;saveFoods();renderDay();return}
-  if(d.fadd){const c=fcalc();if(!c.ok){$('fprev').textContent='Indique la quantité.';if(window.toast)toast('Indique la quantité mangée (en g) avant d\'ajouter.',true);const q=$('fq');if(q){q.scrollIntoView({block:'center',behavior:'smooth'});q.style.boxShadow='0 0 0 3px #D32F3F';setTimeout(()=>{q.style.boxShadow=''},2500);try{q.focus({preventScroll:true})}catch(e){}}return}const n=$('fn').value.trim()||'Aliment';const it={x:n+(c.per?' ('+c.q+' '+UU()+')':''),k:c.k,p:c.p,g:c.g,l:c.l,f:c.f,q:1};if(c.hs){it.s=c.s;it.a=c.a;it.e=c.e}DAY[d.fadd].push(it);saveDay();if($('fsv')&&$('fsv').checked&&(c.k||c.p)){const j=FOODS.findIndex(f=>f.n.toLowerCase()===n.toLowerCase());const o={n,k:c.rk,p:c.rp,g:c.rg,l:c.rl,f:c.rf,per:c.per?100:0,qty:c.q,u:CURU||undefined,un:UU()==='ml'?'ml':undefined};if(c.hs){o.s=c.rs;o.a=c.ra;o.e=c.re}if(j>=0)FOODS[j]=o;else FOODS.unshift(o);FOODS=FOODS.slice(0,60);saveFoods()}state.free=null;renderDay();return}
+  if(d.fadd){const c=fcalc();if(!c.ok){$('fprev').textContent='Indique la quantité.';if(window.toast)toast('Indique la quantité mangée (en g) avant d\'ajouter.',true);const q=$('fq');if(q){q.scrollIntoView({block:'center',behavior:'smooth'});q.style.boxShadow='0 0 0 3px #D32F3F';setTimeout(()=>{q.style.boxShadow=''},2500);try{q.focus({preventScroll:true})}catch(e){}}return}const n=$('fn').value.trim()||'Aliment';const it={x:n+(c.per?' ('+c.q+' '+UU()+')':''),k:c.k,p:c.p,g:c.g,l:c.l,f:c.f,q:1};if(c.hs){it.s=c.s;it.a=c.a;it.e=c.e}DAY[d.fadd].push(it);saveDay();if($('fsv')&&$('fsv').checked&&(c.k||c.p)){const j=FOODS.findIndex(f=>f.n.toLowerCase()===n.toLowerCase());const o={n,k:c.rk,p:c.rp,g:c.rg,l:c.rl,f:c.rf,per:c.per?100:0,qty:c.q,u:CURU||undefined,un:UU()==='ml'?'ml':undefined};if(c.hs){o.s=c.rs;o.a=c.ra;o.e=c.re}if(j>=0)FOODS[j]=o;else FOODS.unshift(o);FOODS=FOODS.slice(0,1000);saveFoods()}state.free=null;renderDay();return}
   if(d.dq){const [s,j,dl]=d.dq.split(':');const e2=DAY[s][+j];e2.q=Math.max(0.25,Math.round(((e2.q||1)+0.25*(+dl))*4)/4);saveDay();renderDay();return}
   if(d.dx){const [s,j]=d.dx.split(':');DAY[s].splice(+j,1);saveDay();renderDay();return}
   if(d.act==='hlog'){const t=dayTot();if(!t.k){state.hmsg='La journée est vide : ajoute des repas avant d\'enregistrer.';renderDay();return}const dt=($('hdate')&&$('hdate').value)||today();LOG[dt]={k:Math.round(t.k),p:Math.round(t.p*10)/10,g:Math.round(t.g*10)/10,l:Math.round(t.l*10)/10,f:Math.round(t.f*10)/10};saveLog();state.hmsg='Journée enregistrée dans l\'historique au '+fdate(dt)+'.';renderDay();return}
@@ -6305,7 +6305,7 @@ document.addEventListener('click',e=>{
     if($('ms2').value||$('ma2').value||$('me2').value){o.s=v('ms2');o.a=v('ma2');o.e=v('me2')}
     if(state.medit!==null){const old=FOODS[state.medit];if(old&&old.u)o.u=old.u;if(old&&old.gp)o.gp=old.gp;FOODS[state.medit]=o}
     else{const j=FOODS.findIndex(f=>f.n.toLowerCase()===n.toLowerCase());if(j>=0)FOODS[j]=o;else FOODS.unshift(o)}
-    FOODS=FOODS.slice(0,200);saveFoods();state.mmsg='« '+n+' » enregistré.';state.medit=null;state.mq='';renderMy();return}
+    FOODS=FOODS.slice(0,1000);saveFoods();state.mmsg='« '+n+' » enregistré.';state.medit=null;state.mq='';renderMy();return}
   if(a==='fsfill'){[{n:'Chabrior Flocons d\'avoine',k:370,p:12,g:60,l:6.8,f:10,per:100},{n:'Lactel Lait riche en protéines',k:48,p:5,g:4.8,l:1,f:0,per:100,un:'ml'},{n:'Chabrior Granola',k:480,p:10,g:53,l:23,f:11,per:100}].forEach(o=>{const j=FOODS.findIndex(f=>f.n.toLowerCase()===o.n.toLowerCase());if(j>=0)FOODS[j]=Object.assign({},FOODS[j],o);else FOODS.unshift(o)});saveFoods();state.mmsg='3 aliments ajoutés à ta liste.';renderMy();return}
   if(a==='bulk'){
     const num2=x=>{const t=String(x==null?'':x).trim().replace(',','.');return t===''?null:(isNaN(parseFloat(t))?NaN:parseFloat(t))};
@@ -6320,7 +6320,7 @@ document.addEventListener('click',e=>{
       const j=FOODS.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());
       if(j>=0){FOODS[j]=Object.assign({},FOODS[j],o);upd++}else{FOODS.unshift(o);ok++}
     });
-    FOODS=FOODS.slice(0,200);saveFoods();
+    FOODS=FOODS.slice(0,1000);saveFoods();
     state.mbm=(ok?ok+' ajouté'+(ok>1?'s':''):'')+(ok&&upd?' · ':'')+(upd?upd+' mis à jour':'')+(!ok&&!upd?'Rien ajouté.':'.')+(bad.length?' Lignes ignorées (format) : '+bad.join(' | '):'');
     renderMy();return}
   if(a==='cancel'){state.medit=null;state.mmsg='';renderMy();return}
@@ -6635,7 +6635,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 318 (correctif ajuster les quantites)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 320 (correctif aliments enregistres)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
