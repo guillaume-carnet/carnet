@@ -2947,8 +2947,9 @@ let DB=null; const PH={};let PHN=0;try{PHN=parseInt(localStorage.getItem('ph-new
 function phBanner(){const e=document.getElementById('phbn');if(!e)return;const n=Object.keys(PH).length?PHN:0;e.hidden=!n;e.innerHTML=n?'<div class="al al-warn" style="margin:0 0 10px"><p style="margin:0 0 8px">📷 <b>'+n+' photo'+(n>1?'s':'')+' pas encore sauvegardée'+(n>1?'s':'')+'.</b> Si l\'appareil vide sa mémoire, elle'+(n>1?'s seraient perdues':' serait perdue')+'.</p><button type="button" class="pri" data-phsave>Sauvegarder maintenant</button></div>':''}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-phsave]'))return;state.view='sav';renderViews();window.scrollTo(0,0)});
 function dbOpen(){return new Promise(res=>{try{const q=indexedDB.open('carnet-proteine',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function dbOpenRetry(n){return dbOpen().then(d=>d||(n>0?new Promise(r=>setTimeout(r,900)).then(()=>dbOpenRetry(n-1)):null))}
 function dbAll(){return new Promise(res=>{try{const s=DB.transaction('p').objectStore('p');const ks=s.getAllKeys(),vs=s.getAll();vs.onsuccess=()=>{ks.result.forEach((k,i)=>{PH[k]=vs.result[i]});res()};vs.onerror=()=>res()}catch(e){res()}})}
-function dbPut(k,v){try{const s=DB.transaction('p','readwrite').objectStore('p');v?s.put(v,k):s.delete(k)}catch(e){}}
+function dbPut(k,v){try{if(!DB){if(window.toast)toast("Photo non enregistrée : stockage indisponible. Ferme puis rouvre l'appli.",true);return}const t=DB.transaction('p','readwrite'),s=t.objectStore('p');v?s.put(v,k):s.delete(k);t.onabort=t.onerror=()=>{if(window.toast)toast('Photo non enregistrée (stockage plein ?).',true)}}catch(e){if(window.toast)toast('Photo non enregistrée.',true)}}
 
 /* ===== Remplacements possibles (même poids, écart indicatif) ===== */
 const SUBS={
@@ -3317,6 +3318,7 @@ async function nutriScan(file,mode){
   const st=document.getElementById('nphs');const say=h=>{if(st){st.hidden=false;st.innerHTML=h}};
   say('Lecture de l\'étiquette… un instant (la première fois, le lecteur se télécharge).');
   const texts=[],wl=[];let r=null;
+  const RT='<br><button type="button" class="nretry" data-nphoto="'+mode+'">📷 Reprendre une photo</button>';
   const good=x=>x&&x._lay&&['k','p','g','l','f','s','a','e'].every(k=>x[k]!==null&&x[k]!==undefined)&&x._err!==null&&x._err<=0.10;
   try{
     await ocrLoad();const imgs=await nutriImgs(file);const wk=await Tesseract.createWorker('fra');
@@ -3326,15 +3328,14 @@ async function nutriScan(file,mode){
       const rr=await wk.recognize(imgs[plan[i][0]][0]);texts.push(rr.data.text||'');wl.push(rr.data.words||null);
       if(i>=1){r=nutriMerge(texts,wl);if(good(r))break}}
     try{await wk.terminate()}catch(e){}
-  }catch(e){if(!texts.length){say('Lecture impossible (connexion ?). Saisis les valeurs à la main.');return}}
+  }catch(e){if(!texts.length){say('Lecture impossible (connexion ?). Réessaie ou saisis les valeurs à la main.'+RT);return}}
   if(!r)r=nutriMerge(texts,wl);
   const ID=mode==='w'?{k:'wfk',p:'wfp',g:'wfg',l:'wfl',f:'wff'}:{k:'xk',p:'xp',g:'xg',l:'xl',f:'xf',s:'xs',a:'xa',e:'xe'};
   let n=0;for(const key in ID){const el=document.getElementById(ID[key]);if(el&&r[key]!==null&&r[key]!==undefined){el.value=String(Math.round(r[key]*(key==='e'?100:10))/(key==='e'?100:10)).replace('.',',');el.dispatchEvent(new Event('input',{bubbles:true}));n++}}
   const fm=document.getElementById(mode==='w'?'wfm':'fm');if(fm&&n){fm.value='100';fm.dispatchEvent(new Event('change',{bubbles:true}))}
   const lab=document.querySelector('.lab');if(lab&&(r.s!==null||r.a!==null||r.e!==null))lab.open=true;
   const bad=r._err!==null&&r._err>0.2,NM={p:'protéines',g:'glucides',l:'lipides',f:'fibres'};
-  const RT='<br><button type="button" class="nretry" data-nphoto="'+mode+'">📷 Reprendre une photo</button>';
-  say(n>=3?(bad?'⚠ Valeurs lues (pour 100 g), mais elles ne collent pas bien avec les calories : vérifie chaque chiffre avant d\'enregistrer.'+RT:r._derived?'✓ Valeurs lues (pour 100 g). Les '+NM[r._derived]+' étaient illisibles : je les ai recalculées avec les calories, vérifie-les.'+RT:'✓ Valeurs lues (pour 100 g). Vérifie-les, puis donne un nom et la quantité.'):'Je n\'ai pas bien lu l\'étiquette. Recadre sur le tableau des valeurs nutritionnelles, bien net, ou saisis à la main.'+RT);
+  say(n>=3?(bad?'⚠ Valeurs lues (pour 100 g), mais elles ne collent pas bien avec les calories : vérifie chaque chiffre avant d\'enregistrer.'+RT:r._derived?'✓ Valeurs lues (pour 100 g). Les '+NM[r._derived]+' étaient illisibles : je les ai recalculées avec les calories, vérifie-les.'+RT:'✓ Valeurs lues (pour 100 g). Vérifie-les, puis donne un nom et la quantité.'+RT):'Je n\'ai pas bien lu l\'étiquette. Recadre sur le tableau des valeurs nutritionnelles, bien net, ou saisis à la main.'+RT);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nphoto]');if(!b)return;const i=document.getElementById('nphf');if(i){i.dataset.mode=b.dataset.nphoto;i.click()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='nphf'){const f=e.target.files&&e.target.files[0],m=e.target.dataset.mode;e.target.value='';if(f)nutriScan(f,m)}});
@@ -3357,7 +3358,7 @@ document.addEventListener('input',e=>{
 
 /* sécurité : double appui pour supprimer */
 (function(){
-  const SEL='[data-wdel],[data-asdel],[data-hldel],[data-cdel]';
+  const SEL='[data-wdel],[data-asdel],[data-hldel],[data-cdel],.pdel';
   document.addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest(SEL);
     if(!b)return;
@@ -4225,7 +4226,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=324;
+const APPV=327;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6644,7 +6645,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 324 (import pas et pesees plus fiable)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 327 (scan code barre : relance auto)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6715,7 +6716,7 @@ PALAUTO=ls('cp-palauto',true);if(PALAUTO)state.pal=autoPal();else if(PU&&PU.on)s
 reconcileDay();
 renderChips();renderSex();renderPalier();render();renderViews();
 $('eyebrow').textContent=R.length+' recettes · macros par portion';
-dbOpen().then(async d=>{DB=d;if(!d)return;await dbAll();render()});
+dbOpenRetry(6).then(async d=>{DB=d;if(!d){if(window.toast)toast("Photos non chargées : ferme puis rouvre l'appli.",true);return}await dbAll();render()});
 
 /* Thème : Auto / Clair / Sombre */
 let THEME=ls('cp-theme','light');
@@ -6810,8 +6811,19 @@ document.addEventListener('click',e=>{const mo=e.target.closest&&e.target.closes
 let rd=null;const $=id=>document.getElementById(id),msg=t=>{$('scanmsg').textContent=t};
 const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nz=v=>{v=parseFloat(v);return isNaN(v)?0:Math.round(v*100)/100};
-function stop(){try{rd&&rd.reset()}catch(e){}rd=null}
-function close(){stop();$('scanov').hidden=true}
+let STREAM=null,REL=null,HINTS=null,TOK=0;
+function live(){return !!(STREAM&&STREAM.getVideoTracks().some(t=>t.readyState==='live'))}
+function stop(){TOK++;try{if(rd){rd.stream=undefined;rd.reset()}}catch(e){}rd=null}
+function release(){try{STREAM&&STREAM.getTracks().forEach(t=>t.stop())}catch(e){}STREAM=null}
+function close(){stop();$('scanov').hidden=true;clearTimeout(REL);REL=setTimeout(release,180000)}
+function hints(){if(!HINTS){HINTS=new Map();HINTS.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E])}return HINTS}
+async function startReader(){stop();const my=TOK;
+  try{if(!live())STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    if(my!==TOK||$('scanov').hidden){return}
+    rd=new ZXing.BrowserMultiFormatReader(hints(),300);
+    await rd.decodeFromStream(STREAM,'scanvid',(r)=>{if(r&&my===TOK){const c=r.getText();stop();lookup(c)}})}
+  catch(e){release();msg('Caméra indisponible : tape le code-barres ou le nom ci-dessous.')}}
+function again(t){msg(t+' Vise un autre code, ou tape le nom.');if(!$('scanov').hidden)startReader()}
 function recents(){try{return JSON.parse(localStorage.getItem('cp-scans')||'[]')}catch(e){return[]}}
 function saveRecent(o){try{let a=recents().filter(x=>x.n!==o.n);a.unshift(o);localStorage.setItem('cp-scans',JSON.stringify(a.slice(0,15)))}catch(e){}}
 function showRecents(){const a=recents();$('scanres').innerHTML=a.length?'<div class="scl">Récemment scannés (sans connexion)</div>'+a.map((o,i)=>'<button type="button" data-rec="'+i+'"><b>'+esc2(o.n)+'</b><span>'+Math.round(o.k)+' kcal · P '+o.p+'</span></button>').join(''):''}
@@ -6848,11 +6860,7 @@ function conv(p){
   return{n:nm,k:Math.round(k||0),p:nz(n['proteins_100g']),g:nz(n['carbohydrates_100g']),l:nz(n['fat_100g']),f:f===undefined?null:nz(f),s:nz(n['sugars_100g']),a:nz(n['saturated-fat_100g']),e:nz(n['salt_100g']),un:liquid?'ml':'g',sq:sq>0?sq:0,ns:p.nutriscore_grade&&/^[a-e]$/i.test(p.nutriscore_grade)?p.nutriscore_grade:''}}
 const FLD='product_name,brands,nutriments,quantity,serving_quantity,serving_size,nutriscore_grade';
 let found=[];
-async function open(){$('scanov').hidden=false;$('scancode').value='';$('scanres').innerHTML='';showRecents();msg('Autorise la caméra, puis cadre le code-barres.');
-  try{const h=new Map();h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
-    rd=new ZXing.BrowserMultiFormatReader(h,300);
-    await rd.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},'scanvid',(r)=>{if(r){const c=r.getText();stop();lookup(c)}})}
-  catch(e){msg('Caméra indisponible : tape le code-barres ou le nom ci-dessous.')}}
+async function open(){clearTimeout(REL);$('scanov').hidden=false;$('scancode').value='';$('scanres').innerHTML='';showRecents();msg(live()?'Cadre le code-barres.':'Autorise la caméra, puis cadre le code-barres.');startReader()}
 async function search(q){msg('Recherche « '+q+' »…');$('scanres').innerHTML='';
   try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8&fields='+FLD);const j=await r.json();
     found=(j.products||[]).map(conv).filter(Boolean);
@@ -6861,13 +6869,13 @@ async function search(q){msg('Recherche « '+q+' »…');$('scanres').innerHTML=
   }catch(e){msg('Pas de connexion ou service indisponible. Saisis les valeurs à la main.')}}
 async function lookup(raw){const code=String(raw).trim();
   if(/[^\d\s]/.test(code)){if(code.length<3){msg('Écris au moins 3 lettres.');return}search(code);return}
-  const c=code.replace(/\D/g,'');if(c.length<8){msg('Code invalide.');return}
+  const c=code.replace(/\D/g,'');if(c.length<8){again('Code invalide.');return}
   msg('Recherche du code '+c+'…');
   try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields='+FLD);const j=await r.json();
-    if(!j||j.status!==1||!j.product){stop();msg('Code inconnu dans Open Food Facts. Tape le nom du produit pour le chercher, ou saisis les valeurs.');return}
-    const o=conv(j.product);if(!o){msg('Produit trouvé mais sans valeurs nutritionnelles. Saisis-les à la main.');return}
+    if(!j||j.status!==1||!j.product){again('Code inconnu dans Open Food Facts.');return}
+    const o=conv(j.product);if(!o){again('Produit trouvé mais sans valeurs nutritionnelles.');return}
     saveRecent(o);fill(o,'Scanné')
-  }catch(e){msg('Pas de connexion ou service indisponible. Saisis les valeurs à la main.')}}
+  }catch(e){again('Pas de connexion ou service indisponible.')}}
 document.addEventListener('click',e=>{const sc=e.target.closest('[data-scan]');if(sc){TG=sc.dataset.scan||'1';open();return}
   if(e.target.id==='scanx'){close();return}
   if(e.target.id==='scango'){lookup($('scancode').value);return}
