@@ -3003,12 +3003,13 @@ function subsHTML(r){
 }
 
 /* ===== Import pas + poids depuis le presse-papiers (raccourci iPhone) ===== */
+function nsteps(x){let t=String(x).replace(/[\s\u00a0\u202f]/g,'');if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');return parseFloat(t.replace(',','.'))}
 async function clipImport(){
   let t='';
   try{t=await navigator.clipboard.readText()}catch(e){if(window.toast)toast('Impossible de lire le presse-papiers : autorise « Coller » puis réessaie.',false);return}
   const num=x=>parseFloat(String(x).replace(/[\s  ]/g,'').replace(',','.'));
   const pm=t.match(/pas\s*[=:]\s*([\d][\d\s  .,]*)/i),wm=t.match(/poids\s*[=:]\s*(\d+(?:[.,]\d+)?)/i),dm=t.match(/date\s*[=:]\s*(\d{4}-\d{2}-\d{2})/i);
-  const d=dm?dm[1]:today(),st=pm?Math.round(num(pm[1])):null,w=wm?num(wm[1]):null;
+  const d=dm?dm[1]:today(),st=pm?Math.round(nsteps(pm[1])):null,w=wm?num(wm[1]):null;
   const okS=st!==null&&st>=0&&st<100000,okW=w!==null&&w>=30&&w<=300;
   if(!okS&&!okW){if(window.toast)toast('Rien à importer : copie d\'abord le texte du raccourci (pas=… poids=…).',false);return}
   applyImport(d,okS?st:null,okW?w:null);
@@ -4224,7 +4225,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=322;
+const APPV=324;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5600,7 @@ function weekToDay(){try{if(WOFF!==0)return;const nd={pdj:[],dej:[],col:[],din:[
 function reconcileDay(){try{const has=SLOTS.some(([k])=>(DAY[k]||[]).length);if(has)dayToWeek();else if(WOFF===0&&(WEEK[wToday()]||[]).length)weekToDay()}catch(e){}}
 state.pick=null;state.free=null;state.pq='';state.sug='din';state.conf=false;
 const num=(v,d=1)=>String(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).replace('.',',');
-function ent(e){const q=e.q||1;if(e.x!==undefined)return{n:e.x,k:e.k*q,p:e.p*q,g:e.g*q,l:e.l*q,f:e.f*q,s:(e.s||0)*q,a:(e.a||0)*q,e:(e.e||0)*q,d:(e.s!==undefined||e.a!==undefined||e.e!==undefined)?e.k*q:0};const r=R.find(r=>r.i===e.r),b=e.o||r;return{n:r.n,k:b.k*q,p:b.p*q,g:b.g*q,l:b.l*q,f:b.f*q,s:0,a:0,e:0,d:0}}
+function ent(e){const q=e.q||1;if(e.x!==undefined)return{n:e.x,k:e.k*q,p:e.p*q,g:e.g*q,l:e.l*q,f:e.f*q,s:(e.s||0)*q,a:(e.a||0)*q,e:(e.e||0)*q,d:(e.s!==undefined||e.a!==undefined||e.e!==undefined)?e.k*q:0};const r=R.find(r=>r.i===e.r)||{n:'Recette supprimée',k:0,p:0,g:0,l:0,f:0},b=e.o||r;return{n:r.n,k:b.k*q,p:b.p*q,g:b.g*q,l:b.l*q,f:b.f*q,s:0,a:0,e:0,d:0}}
 function parseNutri(t,q){
   t=String(t).toLowerCase().replace(/ /g,' ').replace(/(\d),(\d)/g,'$1.$2');
   const N='(\\d+(?:\\.\\d+)?)',pick=(re)=>{const m=t.match(re);return m?parseFloat(m[1]):null};
@@ -6093,7 +6094,7 @@ document.addEventListener('click',e=>{
       line=line.trim();if(!line)return;
       let d2=null,rest=line,m;
       if((m=line.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))){d2=m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');rest=line.replace(m[0],' ')}
-      else if((m=line.match(/(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/))){let y=m[3]?(m[3].length===2?2000+(+m[3]):+m[3]):yr;d2=y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');rest=line.replace(m[0],' ')}
+      else if((m=line.match(/(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/))){let y=m[3]?(m[3].length===2?2000+(+m[3]):+m[3]):yr;if(!m[3]&&new Date(y,+m[2]-1,+m[1])>new Date(Date.now()+864e5))y-=1;d2=y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');rest=line.replace(m[0],' ')}
       const sv=/soir/i.test(rest)?1:0,nm=(rest.match(/\d+(?:[.,]\d+)?/g)||[]).map(pnum),w=nm[0]||0;
       if(d2&&w>=30&&w<=300&&!isNaN(dms(d2))){const old=WT.find(x=>x.d===d2&&!!x.s===!!sv)||{};WT=WT.filter(x=>!(x.d===d2&&!!x.s===!!sv));const en=Object.assign({},old,{d:d2,s:sv,w});['b','m','mt','vf','bmr','wa','pr','bn'].forEach((k,i)=>{if(nm[i+1]!==undefined)en[k]=nm[i+1]});if(en.b>0&&en.b<1)en.b=Math.round(en.b*1000)/10;WT.push(en);ok++}else ko++;
     });
@@ -6620,7 +6621,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== Sauvegarde ===== */
-const BKEYS=['cp-mcsel','cp-slotopen','cp-tplbk','cp-prog','cp-proghist','cp-pr','cp-tpl','cp-water','cp-watergoal','cp-logd','cp-daydate','cp-vid','cp-notes','cp-scans','cp-meals','cp-foods','cp-sel','cp-done','cp-por','cp-xtra','cp-buy','cp-day','cp-fav','cp-days','cp-week','cp-weeks','cp-cr','cp-mac','cp-w','cp-por2','cp-body','cp-act','cp-goal','cp-log','cp-frg','cp-palauto','cp-sexe','cp-theme','cp-open'];
+const BKEYS=['cp-mcsel','cp-slotopen','cp-tplbk','cp-prog','cp-proghist','cp-pr','cp-tpl','cp-water','cp-watergoal','cp-logd','cp-daydate','cp-vid','cp-notes','cp-scans','cp-meals','cp-foods','cp-sel','cp-done','cp-por','cp-xtra','cp-buy','cp-day','cp-fav','cp-days','cp-week','cp-weeks','cp-cr','cp-mac','cp-w','cp-por2','cp-body','cp-act','cp-goal','cp-log','cp-frg','cp-palauto','cp-sexe','cp-theme','cp-open','cp-pu','cp-pref'];
 state.bmsg='';state.bprev=null;
 const bObj=ph=>{const o={v:2,t:Date.now(),d:{}};BKEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o.d[k]=JSON.parse(v)}catch(e){}});if(ph)o.ph=PH;return o};
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
@@ -6643,7 +6644,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 322 (ecran qui saute dans les recettes)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 324 (import pas et pesees plus fiable)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
