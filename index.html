@@ -6811,7 +6811,7 @@ document.addEventListener('click',e=>{const mo=e.target.closest&&e.target.closes
 let rd=null;const $=id=>document.getElementById(id),msg=t=>{$('scanmsg').textContent=t};
 const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nz=v=>{v=parseFloat(v);return isNaN(v)?0:Math.round(v*100)/100};
-let STREAM=null,REL=null,HINTS=null,TOK=0;
+let STREAM=null,REL=null,HINTS=null,TOK=0,LASTC='',LASTT=0;
 function live(){return !!(STREAM&&STREAM.getVideoTracks().some(t=>t.readyState==='live'))}
 function stop(){TOK++;try{if(rd){rd.stream=undefined;rd.reset()}}catch(e){}rd=null}
 function release(){try{STREAM&&STREAM.getTracks().forEach(t=>t.stop())}catch(e){}STREAM=null}
@@ -6821,7 +6821,7 @@ async function startReader(){stop();const my=TOK;
   try{if(!live())STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
     if(my!==TOK||$('scanov').hidden){return}
     rd=new ZXing.BrowserMultiFormatReader(hints(),300);
-    await rd.decodeFromStream(STREAM,'scanvid',(r)=>{if(r&&my===TOK){const c=r.getText();stop();lookup(c)}})}
+    await rd.decodeFromStream(STREAM,'scanvid',(r)=>{if(r&&my===TOK){const c=r.getText();if(c===LASTC&&Date.now()-LASTT<6000)return;LASTC=c;LASTT=Date.now();stop();lookup(c)}})}
   catch(e){release();msg('Caméra indisponible : tape le code-barres ou le nom ci-dessous.')}}
 function again(t){msg(t+' Vise un autre code, ou tape le nom.');if(!$('scanov').hidden)startReader()}
 function recents(){try{return JSON.parse(localStorage.getItem('cp-scans')||'[]')}catch(e){return[]}}
@@ -6860,7 +6860,7 @@ function conv(p){
   return{n:nm,k:Math.round(k||0),p:nz(n['proteins_100g']),g:nz(n['carbohydrates_100g']),l:nz(n['fat_100g']),f:f===undefined?null:nz(f),s:nz(n['sugars_100g']),a:nz(n['saturated-fat_100g']),e:nz(n['salt_100g']),un:liquid?'ml':'g',sq:sq>0?sq:0,ns:p.nutriscore_grade&&/^[a-e]$/i.test(p.nutriscore_grade)?p.nutriscore_grade:''}}
 const FLD='product_name,brands,nutriments,quantity,serving_quantity,serving_size,nutriscore_grade';
 let found=[];
-async function open(){clearTimeout(REL);$('scanov').hidden=false;$('scancode').value='';$('scanres').innerHTML='';showRecents();msg(live()?'Cadre le code-barres.':'Autorise la caméra, puis cadre le code-barres.');startReader()}
+async function open(){clearTimeout(REL);LASTC='';$('scanov').hidden=false;$('scancode').value='';$('scanres').innerHTML='';showRecents();msg(live()?'Cadre le code-barres.':'Autorise la caméra, puis cadre le code-barres.');startReader()}
 async function search(q){msg('Recherche « '+q+' »…');$('scanres').innerHTML='';
   try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8&fields='+FLD);const j=await r.json();
     found=(j.products||[]).map(conv).filter(Boolean);
