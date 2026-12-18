@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=359;
+const APPV=360;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 359 du 19/12 (plus de boutons en double sous « Ajouter »)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 360 du 19/12 (bouton Fermer sur les listes)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6319,3 +6319,17 @@ details.advd.advl>details[data-i]{margin:0;border:0}
 
 /* ===== v359 : la rangée « + Recette / + Aliment / Repas type » est masquée (le menu « + Ajouter » la remplace) ===== */
 (function(){const st=document.createElement('style');st.textContent='#day .slot .sa,#week .slot .sa{display:none!important}';document.head.appendChild(st)})();
+
+/* ===== v360 : bouton « Fermer » sur la liste de recettes / aliment / repas type ouverte depuis « + Ajouter » ===== */
+(function(){
+  const bar=(k,lab)=>'<div class="pkx" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px"><b style="font-size:14px">'+lab+'</b><button type="button" data-pkx="'+k+'" style="min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600">✕ Fermer</button></div>';
+  const lab={pick:'Ajouter une recette',free:'Ajouter un aliment',meal:'Ajouter un repas type',wpick:'Ajouter une recette',wfree:'Ajouter un aliment',wmeal:'Ajouter un repas type'};
+  const put=(rootId,keys)=>{const root=$(rootId);if(!root)return;
+    keys.forEach(k=>{const s=state[k];if(!s)return;
+      root.querySelectorAll('.slot').forEach(sl=>{const ic=sl.querySelector('.sh i.sic'),m=ic&&/s-(\w+)/.exec(ic.className);if(!m||m[1]!==s||sl.querySelector('.pkx'))return;
+        const p=sl.querySelector('.slb > .pk, .slb > .pf');if(p)p.insertAdjacentHTML('beforebegin',bar(k,lab[k]))})})};
+  const rd=renderDay;renderDay=function(){const r=rd.apply(this,arguments);try{put('day',['pick','free','meal'])}catch(e){}return r};
+  const rw=renderWeek;renderWeek=function(){const r=rw.apply(this,arguments);try{put('week',['wpick','wfree','wmeal'])}catch(e){}return r};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pkx]');if(!b)return;e.preventDefault();e.stopPropagation();
+    const k=b.dataset.pkx;state[k]=null;if(k[0]==='w')renderWeek();else renderDay()},true);
+})();
