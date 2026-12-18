@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=353;
+const APPV=354;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -3286,7 +3286,8 @@ function qdLabel(k){if(k===0)return 'Aujourd\'hui';if(k===1)return 'Demain';cons
   card=function(r){
     let h=c0(r);
     const open=state.qadd===r.i,qk=state.qday||0;
-    const bar='<div class="qadd">'+(open?'<label class="qdw"><span class="qal">Jour :</span><select class="qdsel" data-qday aria-label="Choisir le jour">'+Array.from({length:21},(_,k)=>'<option value="'+k+'"'+(k===qk?' selected':'')+'>'+qdLabel(k)+'</option>').join('')+'</select></label><span class="qal">Repas :</span>'+SLOTS.map(([k,n])=>'<button type="button" class="qab" data-qa="'+r.i+':'+k+'">'+n.replace('Petit-déjeuner','Petit-déj')+'</button>').join('')+'<button type="button" class="qab qax" data-qa="x" aria-label="Fermer">×</button>':'<button type="button" class="qab qa1" data-qa="'+r.i+':?">'+(qk?'＋ Ajouter · '+qdLabel(qk):'＋ Ajouter à ma journée')+'</button>')+'</div>';
+    const QIC={pdj:'☕',dej:'☀️',col:'🍎',din:'🌙'};
+    const bar='<div class="qadd">'+(open?'<div class="qmenu" role="menu" style="width:100%;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);text-align:left"><label class="qdw" style="display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px"><span class="qal" style="font-weight:600">Jour</span><select class="qdsel" data-qday aria-label="Choisir le jour" style="flex:1">'+Array.from({length:21},(_,k)=>'<option value="'+k+'"'+(k===qk?' selected':'')+'>'+qdLabel(k)+'</option>').join('')+'</select></label>'+SLOTS.map(([k,n])=>'<button type="button" class="qab qrow" data-qa="'+r.i+':'+k+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font:inherit;font-weight:600;color:var(--ink);box-shadow:none"><span aria-hidden="true" style="font-size:20px">'+(QIC[k]||'＋')+'</span><span style="flex:1">'+n+'</span></button>').join('')+'<button type="button" class="qab qax" data-qa="x" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font:inherit;font-weight:600;color:var(--ink);box-shadow:none;justify-content:center;font-weight:500;color:var(--muted)">Annuler</button></div>':'<button type="button" class="qab qa1" data-qa="'+r.i+':?">'+(qk?'＋ Ajouter · '+qdLabel(qk):'＋ Ajouter à ma journée')+'</button>')+'</div>';
     const i=h.lastIndexOf('</article>');
     return i<0?h:h.slice(0,i)+bar+h.slice(i);
   };
@@ -5598,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 353 du 19/12 (menu de choix sur « Ajouter »)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 354 du 19/12 (menu de choix dans Recettes et Semaine)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6238,3 +6239,35 @@ const st=document.createElement('style');st.textContent=`
 })();
 /* ===== v352 : notes de recette retirées (les notes déjà écrites restent dans les sauvegardes) ===== */
 recNotes=function(){return ''};
+
+/* ===== v354 : Semaine — « + Ajouter » sur chaque repas avec le même menu de choix ===== */
+(function(){
+  const rw=renderWeek;
+  renderWeek=function(){
+    const r=rw.apply(this,arguments);
+    try{
+      const root=$('week');if(!root)return r;
+      root.querySelectorAll('.slot > .sh').forEach(sh=>{
+        if(sh.querySelector('.sladd'))return;
+        const ic=sh.querySelector('i.sic'),m=ic&&/s-(\w+)/.exec(ic.className);if(!m)return;
+        const kc=sh.querySelector(':scope > span');
+        if(kc){const sm=sh.querySelector('.sht small');if(sm){const pr=sm.textContent.split('·').map(x=>x.trim()).filter(Boolean);pr.splice(1,0,kc.textContent.trim());sm.textContent=pr.join(' · ')}kc.hidden=true}
+        sh.insertAdjacentHTML('beforeend','<button type="button" class="sladd" data-wsladd="'+m[1]+'" aria-label="Ajouter au repas" style="flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:13px;font-weight:700">＋ Ajouter</button>');
+        const cv=sh.querySelector('.slc');if(cv)cv.remove();
+        if(state.wslmenu===m[1]){const it=(w,ic,t,sub)=>'<button type="button" data-wslpick="'+w+':'+m[1]+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink)"><span style="font-size:20px" aria-hidden="true">'+ic+'</span><span style="flex:1"><b style="display:block">'+t+'</b><small style="color:var(--muted)">'+sub+'</small></span></button>';
+          sh.insertAdjacentHTML('afterend','<div class="slmenu" role="menu" style="margin:6px 0 4px;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line)">'+it('wpick','🍽️','Une recette du carnet','chercher une recette')+it('wfree','🏷️','Un aliment','chercher ou saisir')+it('wmeal','⭐','Un repas type','tes repas enregistrés')+'<button type="button" data-wslpick="x:'+m[1]+'" style="width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--muted)">Annuler</button></div>')}
+      });
+    }catch(e){}
+    return r};
+  document.addEventListener('click',e=>{
+    const a=e.target.closest&&e.target.closest('#week [data-wsladd]');
+    if(a){e.preventDefault();e.stopPropagation();const s=a.dataset.wsladd;state.wslmenu=state.wslmenu===s?null:s;renderWeek();return}
+    const c=e.target.closest&&e.target.closest('#week [data-wslpick]');
+    if(c){e.preventDefault();e.stopPropagation();const [what,s]=c.dataset.wslpick.split(':');state.wslmenu=null;
+      if(what==='x'){renderWeek();return}
+      state.wpick=null;state.wfree=null;state.wmeal=null;SLOTOPEN['w:'+s]=1;lsw('cp-slotopen',SLOTOPEN);renderWeek();
+      const b=document.querySelector('#week [data-'+what+'="'+s+'"]');if(b)b.click();
+      setTimeout(()=>{const t=what==='wpick'?$('wqs'):document.querySelector('#week .slot.slopen .pf');if(t)t.scrollIntoView({block:'center'})},60);return}
+    if(state.wslmenu&&!(e.target.closest&&e.target.closest('#week .slmenu'))&&e.target.closest&&e.target.closest('#week')){state.wslmenu=null;document.querySelectorAll('#week .slmenu').forEach(x=>x.remove())}
+  },true);
+})();
