@@ -4362,7 +4362,7 @@ function updInject(){
   renderViews=function(){const r=rv.apply(this,arguments);try{updInject()}catch(e){}return r};
   if(!location.protocol.startsWith('http')||!navigator.onLine)return;
   setTimeout(()=>{fetch(location.origin+location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
-    const m=/Version du carnet : (\d+)/.exec(t||'');if(m&&+m[1]>APPV){NEWV=true;try{updInject()}catch(e){}}}).catch(()=>{})},2500);
+    const m=/const APPV=(\d+);/.exec(t||'');if(m&&+m[1]>APPV){NEWV=true;try{updInject()}catch(e){}}}).catch(()=>{})},2500);
 })();
 let PGH=ls('cp-proghist',{}),PGS=Object.assign({},PG);
 /* records de charges : meilleure charge par exercice du programme (v240) */
