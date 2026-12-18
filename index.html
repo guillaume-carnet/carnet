@@ -4346,7 +4346,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=342;
+const APPV=343;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6841,7 +6841,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 342 (programme réel + progression muscu)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 343 (haltères en 8-15 reps)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -7003,10 +7003,10 @@ document.addEventListener('click',e=>{const mo=e.target.closest&&e.target.closes
 try{BKEYS.push('cp-hv','cp-hvx')}catch(e){}
 /* programme réel de Guillaume, avec les noms exacts d'Hevy (v342) */
 try{PSEA.splice(0,PSEA.length,
- {k:'lun',d:1,j:'Lundi',t:'Pectoraux / Triceps',m:'50-60 min',x:[['Développé Couché (Barre)','4 x 6-10','2 min'],['Développé Couché Incliné (Haltère)','4 x 8-12','90 s'],['Écarté (Haltère)','3 x 10-15','60 s'],['Pompes','3 x max','60 s'],['Skullcrusher (Barre)','3 x 8-12','60-90 s'],['Extension Triceps (Haltère)','3 x 10-15','60 s']]},
- {k:'mar',d:2,j:'Mardi',t:'Dos / Biceps',m:'55-60 min',x:[['Rowing Penché (Barre)','4 x 6-10','2 min'],['Rowing Haltère','4 x 8-12','90 s'],['Pull-Over (Haltère)','3 x 8-12','60 s'],['Oiseau Penché (Haltère)','3 x 10-15','45-60 s'],['Curl Biceps (Barre)','4 x 8-12','60-90 s'],['Curl Marteau (Haltère)','4 x 10-15','60 s'],['Curl Incliné Assis (Haltère)','3 x 10-15','60 s']]},
- {k:'ven',d:5,j:'Jambes',t:'Cuisses, fessiers, mollets',m:'50-60 min',x:[['Squat (Barre)','4 x 6-10','2-3 min'],['Soulevé de Terre Jambes Tendues','3 x 8-12','2 min'],['Fentes (Haltère)','3 x 8-12 / jambe','90 s'],['Relevé de Bassin (Barre)','3 x 6-10','90 s'],['Extension Mollets Debout','3 x 10-20','45 s']]},
- {k:'sam',d:6,j:'Samedi',t:'Épaules / Full body',m:'50 min',x:[['Développé Militaire (Barre)','4 x 6-10','90-120 s'],['Élévation Latérale (Haltère)','4 x 10-15','45-60 s'],['Développé Couché (Barre)','3 x 10 (léger)','90 s'],['Rowing Haltère','3 x 12 (léger)','60-90 s'],['Curl Biceps (Barre)','3 x 10','60 s']]},
+ {k:'lun',d:1,j:'Lundi',t:'Pectoraux / Triceps',m:'50-60 min',x:[['Développé Couché (Barre)','4 x 6-10','2 min'],['Développé Couché Incliné (Haltère)','4 x 8-15','90 s'],['Écarté (Haltère)','3 x 8-15','60 s'],['Pompes','3 x max','60 s'],['Skullcrusher (Barre)','3 x 8-12','60-90 s'],['Extension Triceps (Haltère)','3 x 8-15','60 s']]},
+ {k:'mar',d:2,j:'Mardi',t:'Dos / Biceps',m:'55-60 min',x:[['Rowing Penché (Barre)','4 x 6-10','2 min'],['Rowing Haltère','4 x 8-15','90 s'],['Pull-Over (Haltère)','3 x 8-15','60 s'],['Oiseau Penché (Haltère)','3 x 8-15','45-60 s'],['Curl Biceps (Barre)','4 x 8-12','60-90 s'],['Curl Marteau (Haltère)','4 x 8-15','60 s'],['Curl Incliné Assis (Haltère)','3 x 8-15','60 s']]},
+ {k:'ven',d:5,j:'Jambes',t:'Cuisses, fessiers, mollets',m:'50-60 min',x:[['Squat (Barre)','4 x 6-10','2-3 min'],['Soulevé de Terre Jambes Tendues','3 x 8-12','2 min'],['Fentes (Haltère)','3 x 8-15 / jambe','90 s'],['Relevé de Bassin (Barre)','3 x 6-10','90 s'],['Extension Mollets Debout','3 x 10-20','45 s']]},
+ {k:'sam',d:6,j:'Samedi',t:'Épaules / Full body',m:'50 min',x:[['Développé Militaire (Barre)','4 x 6-10','90-120 s'],['Élévation Latérale (Haltère)','4 x 8-15','45-60 s'],['Développé Couché (Barre)','3 x 10 (léger)','90 s'],['Rowing Haltère','3 x 12 (léger)','60-90 s'],['Curl Biceps (Barre)','3 x 10','60 s']]},
  {k:'vac',d:-1,j:'Vacances',t:'Maintien · 3 séances courtes',m:'25-30 min',x:[['Pompes','4 séries','60 s'],['Squats poids du corps','4 x 20','60 s'],['Fentes','3 x 15 / jambe','45-60 s'],['Gainage','3 x 45 s','45 s'],['Abdos','3 séries','45 s']]})}catch(e){}
 /* import vers « Mes séances » : nom Hevy exact d'abord, sinon l'ancienne table */
 try{const hs0=hSlotRe;hSlotRe=function(name){const n=hnorm(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const ex=new RegExp('^'+n+'$');const old=hs0(name);return {test:t=>ex.test(t)||(old?old.test(t):false)}}}catch(e){}
@@ -7039,6 +7039,7 @@ function exDef(name){
   if(bw){lo=8;hi=20;inc=0}
   else if(bar&&big){lo=6;hi=10;inc=/rowing|row\b|squat|souleve|deadlift|bassin|thrust/.test(x)?5:2.5}
   else if(iso){lo=bar?8:10;hi=bar?12:15;inc=2}
+  if(!bw&&/haltere|dumbbell/.test(x)){lo=8;hi=15;inc=2}  /* haltères : 8-15, on redescend à 8 après une montée (v343) */
   return {lo:lo,hi:hi,inc:inc,bw:bw};
 }
 function exCfg(name){const d=exDef(name),o=HVX[name]||{};return {lo:o.lo||d.lo,hi:o.hi||d.hi,inc:o.inc!==undefined?o.inc:d.inc,bw:d.bw}}
