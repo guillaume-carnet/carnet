@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=360;
+const APPV=361;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 360 du 19/12 (bouton Fermer sur les listes)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 361 du 19/12 (texte du menu Ajouter corrigé)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6209,7 +6209,7 @@ const st=document.createElement('style');st.textContent=`
         if(kc)kc.insertAdjacentHTML('afterend',b);else sh.insertAdjacentHTML('beforeend',b);
         const cv=sh.querySelector('.slc');if(cv)cv.remove();
         if(state.slmenu===m[1]){const it=(w,ic,t,sub)=>'<button type="button" data-slpick="'+w+':'+m[1]+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink)"><span style="font-size:20px" aria-hidden="true">'+ic+'</span><span style="flex:1"><b style="display:block">'+t+'</b><small style="color:var(--muted)">'+sub+'</small></span></button>';
-          sh.insertAdjacentHTML('afterend','<div class="slmenu" role="menu" style="margin:6px 0 4px;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line)">'+it('pick','🍽️','Une recette du carnet','triées selon ce qu\'il te reste')+it('free','🏷️','Un aliment','scanner, chercher ou saisir')+it('meal','⭐','Un repas type','tes repas enregistrés')+'<button type="button" data-slpick="x:'+m[1]+'" style="width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--muted)">Annuler</button></div>')}
+          sh.insertAdjacentHTML('afterend','<div class="slmenu" role="menu" style="margin:6px 0 4px;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line)">'+it('pick','🍽️','Une recette du carnet','chercher une recette')+it('free','🏷️','Un aliment','scanner, chercher ou saisir')+it('meal','⭐','Un repas type','tes repas enregistrés')+'<button type="button" data-slpick="x:'+m[1]+'" style="width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--muted)">Annuler</button></div>')}
       });
     }catch(e){}
     return r};
