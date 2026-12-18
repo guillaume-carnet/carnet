@@ -4404,7 +4404,7 @@ function prCsv(t){
   if(ch)savePRC();
 }
 function logPG(){
-  const d=new Date().toISOString().slice(0,10);let ch=0;
+  const d=today();let ch=0;
   Object.keys(PG).forEach(k=>{const v=(PG[k]||'').trim();if(v&&v!==(PGS[k]||'').trim()){const a=PGH[k]=PGH[k]||[];
     if(a.length&&a[a.length-1].d===d)a[a.length-1].v=v;else a.push({d:d,v:v});if(a.length>30)a.shift();ch=1;try{prUpdate(k,v)}catch(e){}}});
   PGS=Object.assign({},PG);if(ch)lsw('cp-proghist',PGH);
@@ -7375,14 +7375,14 @@ function recents(){try{return JSON.parse(localStorage.getItem('cp-scans')||'[]')
 function saveRecent(o){try{let a=recents().filter(x=>x.n!==o.n);a.unshift(o);localStorage.setItem('cp-scans',JSON.stringify(a.slice(0,15)))}catch(e){}}
 function showRecents(){const a=recents();$('scanres').innerHTML=a.length?'<div class="scl">Récemment scannés (sans connexion)</div>'+a.map((o,i)=>'<button type="button" data-rec="'+i+'"><b>'+esc2(o.n)+'</b><span>'+Math.round(o.k)+' kcal · P '+o.p+'</span></button>').join(''):''}
 let TG='1';
-function fillMy(o){const set=(id,v)=>{const e=$(id);if(e)e.value=(v||v===0)&&v!==0?v:''};
+function fillMy(o){const set=(id,v)=>{const e=$(id);if(e)e.value=(v||v===0)&&(v!==0||/f2?$/.test(id))?v:''};
   $('mn').value=o.n;$('mu').value=o.un==='ml'?'ml':'g';$('mm').value='100';
   set('mk2',o.k);set('mp2',o.p);set('mg2',o.g);set('ml2',o.l);set('mf2',o.f);set('ms2',o.s);set('ma2',o.a);set('me2',o.e);set('mq2',o.sq||'');
   if(o.s||o.a||o.e){const d=document.querySelector('#myfoods details.lab');if(d)d.open=true}
   close();const e=$('mn');e.scrollIntoView({block:'center'});
   const n=document.createElement('p');n.className='note';n.id='scnote';n.textContent='Scanné : '+o.n+' (pour 100 '+(o.un==='ml'?'ml':'g')+')'+(o.f===null||o.f===undefined?' · Fibres non renseignées : vérifie sur l\'étiquette.':'')+' Vérifie avec ta boîte puis touche Enregistrer.';
   const old=$('scnote');if(old)old.remove();e.parentNode.insertBefore(n,e)}
-function fillWk(o){const set=(id,v)=>{const e=$(id);if(e)e.value=(v||v===0)&&v!==0?v:''};
+function fillWk(o){const set=(id,v)=>{const e=$(id);if(e)e.value=(v||v===0)&&(v!==0||/f2?$/.test(id))?v:''};
   $('wfn').value=o.n;$('wfm').value='100';set('wfq',o.sq||'');set('wfk',o.k);set('wfp',o.p);set('wfg',o.g);set('wfl',o.l);set('wff',o.f);
   WF={s:o.s,a:o.a,e:o.e};close();
   const n=document.createElement('p');n.className='note';n.id='scnote';n.textContent='Scanné : '+o.n+' (valeurs pour 100 g/ml). Indique la quantité puis Ajouter.';
@@ -7390,7 +7390,7 @@ function fillWk(o){const set=(id,v)=>{const e=$(id);if(e)e.value=(v||v===0)&&v!=
 function fill(o,src){
   if(TG==='my'){fillMy(o);return}if(TG==='wk'){fillWk(o);return}
   setU(o.un==='ml'?'ml':'g');$('fn').value=o.n;$('fm').value='100';
-  [['xk',o.k],['xp',o.p],['xg',o.g],['xl',o.l],['xf',o.f],['xs',o.s],['xa',o.a],['xe',o.e]].forEach(([id,v])=>{$(id).value=(v||v===0)&&v!==0?v:''});
+  [['xk',o.k],['xp',o.p],['xg',o.g],['xl',o.l],['xf',o.f],['xs',o.s],['xa',o.a],['xe',o.e]].forEach(([id,v])=>{$(id).value=(v||v===0)&&(v!==0||/f2?$/.test(id))?v:''});
   if(o.s||o.a||o.e){const d=document.querySelector('details.lab');if(d)d.open=true}
   CURU=o.sq?['portion',o.sq]:null;showUnit();fprev();close();
   const u=o.un==='ml'?'ml':'g';
