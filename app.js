@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=354;
+const APPV=355;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 354 du 19/12 (menu de choix dans Recettes et Semaine)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 355 du 19/12 (cartes recettes allégées)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6270,4 +6270,23 @@ recNotes=function(){return ''};
       setTimeout(()=>{const t=what==='wpick'?$('wqs'):document.querySelector('#week .slot.slopen .pf');if(t)t.scrollIntoView({block:'center'})},60);return}
     if(state.wslmenu&&!(e.target.closest&&e.target.closest('#week .slmenu'))&&e.target.closest&&e.target.closest('#week')){state.wslmenu=null;document.querySelectorAll('#week .slmenu').forEach(x=>x.remove())}
   },true);
+})();
+
+/* ===== v355 : carte recette allégée — tout passe dans le volet replié sauf les macros et « Ajouter » ===== */
+(function(){
+  const c1=card;
+  card=function(r){
+    const h=c1(r);
+    try{
+      const t=document.createElement('template');t.innerHTML=h;
+      const root=t.content;const adv=root.querySelector('details.advd');if(!adv)return h;
+      const sm=adv.querySelector(':scope > summary');if(sm)sm.textContent='Recette, cuisine et options';
+      const out=el=>el&&!adv.contains(el);
+      const rec=[...root.querySelectorAll('details[data-i]')].find(out);
+      const ck=root.querySelector('[data-cook]'),row=ck&&ck.closest('.brow');
+      let after=sm;
+      [rec,out(row)?row:null].forEach(el=>{if(!el)return;if(after)after.after(el);else adv.prepend(el);after=el});
+      return t.innerHTML;
+    }catch(e){return h}
+  };
 })();
