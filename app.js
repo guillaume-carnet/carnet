@@ -1642,7 +1642,7 @@ function card(r){
     '<h3>'+esc(r.n)+'</h3>'+
     '<div class="macros"><div class="kcal"><b>'+Math.round(r.k*f)+'</b><span>kcal</span></div><div><b>'+V(r.p)+'</b><span>Prot</span></div><div><b>'+V(r.g)+'</b><span>Gluc</span></div><div><b>'+V(r.l)+'</b><span>Lip</span></div><div><b>'+V(r.f)+'</b><span>Fibres</span></div></div>'+
     (pers?'<p class="mnote">Macros modifiées par toi</p>':'')+
-    '<div class="brow"><button type="button" class="cbtn2" data-cook="'+r.i+'">Cuisiner</button><button type="button" class="cbtn2" data-radd="'+r.i+'">⚖ Ajouter et ajuster</button></div>'+
+    '<div class="brow"><button type="button" class="cbtn2" data-cook="'+r.i+'">Cuisiner</button></div>'+
     '<details class="advd"'+((ed||state.mcalc===r.i)?' open':'')+'><summary>Avancé</summary><div class="brow"><button type="button" class="cbtn'+(SEL.has(r.i)?' on':'')+'" data-i="'+r.i+'">'+(SEL.has(r.i)?'Dans ma liste de courses ✓':'+ Ajouter aux courses')+'</button>'+(((typeof MCS!=='undefined'&&MCS[r.i])||(MAC[r.i]&&!MAC[r.i].__auto))?'<button type="button" class="gbtn" data-mreset="'+r.i+'">↺ Revenir à la recette de base</button>':'')+'<button type="button" class="gbtn" data-mcalc="'+r.i+'">'+(state.mcalc===r.i?'Fermer':'⚖ Mes marques')+'</button>'+(r.cu?'<button type="button" class="gbtn" data-cdel="'+r.i+'">Supprimer ma recette</button>':'')+'</div>'+recNotes(r.i)+'</details>'+
     (state.mcalc===r.i?mcPanel(r):'')+
     (ed?'<div class="pf"><p class="note">Saisis les valeurs réelles (FatSecret) pour une portion.</p><div class="pfg"><label>kcal<input id="mk" inputmode="decimal" value="'+r.k+'"></label><label>Prot<input id="mp" inputmode="decimal" value="'+r.p+'"></label><label>Gluc<input id="mg" inputmode="decimal" value="'+r.g+'"></label><label>Lip<input id="ml" inputmode="decimal" value="'+r.l+'"></label><label>Fibres<input id="mf" inputmode="decimal" value="'+r.f+'"></label></div><div class="brow"><button type="button" data-msave="'+r.i+'">Enregistrer</button>'+(pers?'<button type="button" data-mreset="'+r.i+'">Rétablir mes valeurs d\'origine</button>':'')+'</div></div>':'')+
@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=350;
+const APPV=351;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5598,7 +5598,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 350 du 18/12 (appli découpée en fichiers)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 351 du 18/12 (un seul bouton Ajouter sur les recettes)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
