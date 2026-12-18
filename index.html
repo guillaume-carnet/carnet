@@ -4346,7 +4346,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=343;
+const APPV=344;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6841,7 +6841,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 343 (haltères en 8-15 reps)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 344 (liste des exercices compacte)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -7201,7 +7201,7 @@ function cardEx(a,open){
     if(pts.length>=2)h+='<div class="hv-chart">'+spark(pts,300,70)+'<small>'+(c.bw?'Total de reps':'Force estimée (1RM)')+' · '+dfr(a.H[0].d)+' → '+dfr(a.L.d)+'</small></div>';
     h+='<div class="hv-tab">'+a.H.slice(-10).reverse().map(x=>'<div class="hv-row"><span>'+dfr(x.d)+'</span><span>'+setsTxt(x.sets)+'</span><span>'+(x.up?'<b class="p">↑</b>':'')+'</span></div>').join('')+'</div>';
     const o=(v,cur,lab)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+lab+'</option>';
-    h+='<div class="hv-cfg"><label>Fourchette<select data-hvr="'+esc(a.n)+'">'+[[6,10],[8,12],[10,15],[12,20],[8,20],[5,8]].map(r=>o(r[0]+'-'+r[1],c.lo+'-'+c.hi,r[0]+' à '+r[1]+' reps')).join('')+'</select></label>'+(c.bw?'':'<label>Palier de charge<select data-hvi="'+esc(a.n)+'">'+[1,1.25,2,2.5,4,5,10].map(v=>o(String(v),String(c.inc),'+'+n1(v)+' kg')).join('')+'</select></label>')+'</div>';
+    h+='<div class="hv-cfg"><label>Fourchette<select data-hvr="'+esc(a.n)+'">'+[[5,8],[6,10],[8,12],[8,15],[10,15],[12,20],[8,20]].map(r=>o(r[0]+'-'+r[1],c.lo+'-'+c.hi,r[0]+' à '+r[1]+' reps')).join('')+'</select></label>'+(c.bw?'':'<label>Palier de charge<select data-hvi="'+esc(a.n)+'">'+[1,1.25,2,2.5,4,5,10].map(v=>o(String(v),String(c.inc),'+'+n1(v)+' kg')).join('')+'</select></label>')+'</div>';
     h+='</div>';
   }
   return h+'</div>';
@@ -7255,9 +7255,13 @@ function renderPrg(){
   if((G['Biceps'].w||0)>(G['Dos'].w||0)&&G['Biceps'].w>10)tips.push('<b>Biceps :</b> plus de séries de biceps que de dos. Tu peux enlever un curl pour faire de la place.');
   if(tips.length)h+='<div class="sum hv-tips">'+tips.map(t=>'<p>'+t+'</p>').join('')+'</div>';
   /* tous les exercices */
-  h+=secT('Tous mes exercices','touche un exercice pour le détail');
+  h+=secT('Tous mes exercices','touche une ligne pour le détail');
   const byG={};Object.values(A).forEach(a=>(byG[a.g]=byG[a.g]||[]).push(a));
-  GRP.map(g=>g[0]).concat(['Autre']).forEach(g=>{if(!byG[g])return;h+='<p class="hv-gt">'+g+'</p>'+byG[g].map(a=>cardEx(a,state.hvx==='all:'+a.n)).join('').replace(/data-hvx="/g,'data-hvx="all:')});
+  /* liste compacte : une ligne par exercice, on touche pour ouvrir la fiche complète (v344) */
+  const ico={up:'🔼',keep:'➕',warn:'⚠️'};
+  GRP.map(g=>g[0]).concat(['Autre']).forEach(g=>{if(!byG[g])return;h+='<p class="hv-gt">'+g+'</p><div class="hv-cl">'+byG[g].map(a=>{
+    const k='all:'+a.n;if(state.hvx===k)return cardEx(a,true).replace(/data-hvx="/g,'data-hvx="all:');
+    return '<button type="button" class="hv-li hv-'+a.cls+'" data-hvx="'+esc(k)+'"><span class="hv-lin"><b>'+esc(a.n)+(a.newRec?' 🏆':'')+'</b><small>'+setsTxt(a.L.sets)+' · '+dfr(a.L.d)+'</small></span><span class="hv-lig">'+ico[a.cls]+' '+(a.cls==='warn'&&a.stag>=3?a.stag+' séances bloqué':((a.tg||'').indexOf(' · ')>=0?n1(a.s.W)+' kg partout':(a.tg||'').replace(/ à \d+ reps$/,'')))+'</span></button>'}).join('')+'</div>'});
   h+='<p class="note" style="margin:14px 0 0">Force estimée = charge × (1 + reps / 30). Un ↑ dans l\'historique = plus lourd, ou plus de reps à la même charge qu\'avant.</p>';
   $('prog').innerHTML=h;
 }
@@ -7335,6 +7339,12 @@ const st=document.createElement('style');st.textContent=`
 .hv-vb em{position:absolute;top:0;bottom:0;background:rgba(12,127,147,.22);z-index:1}
 .hv-vb u{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:var(--ink);opacity:.55;z-index:3;text-decoration:none}
 .hv-tips p{margin:0 0 6px;font-size:14px;line-height:1.35}.hv-tips p:last-child{margin:0}
+.hv-cl{background:var(--surface);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;margin:0 0 6px}
+.hv-cl .hv-ex{margin:0;border-radius:0;box-shadow:none}
+.hv-li{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-bottom:1px solid var(--line);border-left:5px solid #2F6FED;cursor:pointer}
+.hv-li:last-child{border-bottom:0}.hv-li.hv-up{border-left-color:#E8590C}.hv-li.hv-warn{border-left-color:#C2255C}
+.hv-lin{flex:1;min-width:0}.hv-lin b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-lin small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-lig{flex:0 0 auto;max-width:42%;text-align:right;font-size:12px;font-weight:700;color:#1E2A78}.hv-up .hv-lig{color:#B8440A}.hv-warn .hv-lig{color:#A61E4D}
 .hv-gt{margin:14px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
 `;document.head.appendChild(st);
 })();
