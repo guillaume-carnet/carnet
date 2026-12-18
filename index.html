@@ -4346,7 +4346,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=346;
+const APPV=347;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6841,7 +6841,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 346 du 18/12 (sauvegarde automatique en ligne)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 347 du 18/12 (confirmation avant de désactiver la sauvegarde en ligne)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6908,7 +6908,7 @@ function ghBlock(){
       +(c.err?'<div class="al al-warn"><p style="margin:0">'+esc(c.err)+'</p></div>':'')
       +(state.ghmsg?'<p class="msg">'+esc(state.ghmsg)+'</p>':'')
       +'<div class="bkb"><button type="button" class="pri" data-gh="up">Envoyer maintenant</button><button type="button" data-gh="get">Récupérer depuis GitHub</button></div>'
-      +'<div class="bkb"><button type="button" data-gh="off">Désactiver</button></div>';
+      +(state.ghoff?'<div class="al al-warn"><p style="margin:0 0 8px"><b>Désactiver la sauvegarde en ligne ?</b> Les envois s\'arrêtent et la clé est effacée de ce téléphone. Les sauvegardes déjà sur GitHub restent.</p><div class="bkb"><button type="button" class="pri" data-gh="offno">Garder activée</button><button type="button" data-gh="offyes">Oui, désactiver</button></div></div>':'<div class="bkb"><button type="button" data-gh="off">Désactiver</button></div>');
   }else{
     sub='non activée';
     body='<p class="note" style="margin:0">Envoie chaque jour une copie de tes données sur un dépôt GitHub <b>privé</b>, sans rien faire. Sur un nouveau téléphone, tu récupères tout avec la même clé.</p>'
@@ -6936,7 +6936,9 @@ document.addEventListener('click',async e=>{
   const c=ghCfg();if(!c)return;
   if(a==='up'){busy('Envoi…');const ok=await ghUpload(c);state.ghmsg=ok?'Envoyée ✓':'';renderBak();return}
   if(a==='get'){busy('Récupération…');try{ghShowPrev(await ghFetch(c))}catch(x){state.ghmsg=x&&x.msg?x.msg:'Pas de connexion.';renderBak()}return}
-  if(a==='off'){try{localStorage.removeItem('cp-gh')}catch(x){}state.ghmsg='Sauvegarde en ligne désactivée. La clé a été effacée de ce téléphone.';renderBak();return}
+  if(a==='off'){state.ghoff=true;state.ghmsg='';renderBak();return}
+  if(a==='offno'){state.ghoff=false;renderBak();return}
+  if(a==='offyes'){state.ghoff=false;try{localStorage.removeItem('cp-gh')}catch(x){}state.ghmsg='Sauvegarde en ligne désactivée. La clé a été effacée de ce téléphone.';renderBak();return}
 });
 /* envoi automatique : une fois par jour, à l'ouverture */
 setTimeout(()=>{const c=ghCfg();if(!c||!navigator.onLine||!location.protocol.startsWith('http'))return;if(c.at&&Date.now()-c.at<20*36e5)return;ghUpload(c).then(()=>{if(state.view==='sav')try{renderBak()}catch(x){}})},6000);
