@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=351;
+const APPV=352;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5598,7 +5598,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 351 du 18/12 (un seul bouton Ajouter sur les recettes)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 352 du 19/12 (Journée simplifiée, notes retirées)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6188,3 +6188,44 @@ const st=document.createElement('style');st.textContent=`
 .hv-gt{margin:14px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
 `;document.head.appendChild(st);
 })();
+
+/* ===== v352 : Journée simplifiée — bilan en une ligne, « + Ajouter » sur chaque repas, plus de grande liste en bas ===== */
+(function(){
+  const rd=renderDay;
+  renderDay=function(){
+    const r=rd.apply(this,arguments);
+    try{
+      const root=$('day');if(!root)return r;
+      /* 1. la grande liste « Ajouter une recette » disparaît : on ajoute depuis chaque repas */
+      const sg=root.querySelector('.sug');if(sg)sg.remove();
+      /* 2. bilan du jour replié en une ligne (touche pour déplier) */
+      const hs=[...root.querySelectorAll('.sech')].find(x=>/Bilan du jour/.test(x.textContent));
+      const box=hs&&hs.nextElementSibling;
+      if(box&&box.classList.contains('sum')&&!root.querySelector('.bil1')){
+        const t=dayTot(),T=targets(),rk=Math.round(T.k-t.k),open=!!OPEN['j-bil'];
+        const f=(v,g)=>num(v,0)+'/'+fmtN(g);
+        const line='<button type="button" class="sum bil1" data-bil aria-expanded="'+open+'" style="display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;cursor:pointer"><span style="flex:1;min-width:0"><b style="font-size:22px">'+fmtN(Math.abs(rk))+'</b> <span style="font-size:13px;color:var(--muted)">'+(rk>=0?'kcal restantes':'kcal en trop')+'</span><br><small style="color:var(--muted)">P '+f(t.p,T.p)+' · G '+f(t.g,T.g)+' · L '+f(t.l,T.l)+' · F '+f(t.f,T.f)+'</small></span><i aria-hidden="true" style="font-style:normal;color:var(--muted)">'+(open?'▴':'▾')+'</i></button>';
+        box.insertAdjacentHTML('beforebegin',line);box.hidden=!open;hs.remove();
+      }
+      /* 3. bouton « + Ajouter » visible sur chaque repas, même replié */
+      root.querySelectorAll('.slot > .sh').forEach(sh=>{
+        if(sh.querySelector('.sladd'))return;
+        const ic=sh.querySelector('i.sic'),m=ic&&/s-(\w+)/.exec(ic.className);if(!m)return;
+        const kc=sh.querySelector(':scope > span');
+        if(kc){const sm=sh.querySelector('.sht small');if(sm){const pr=sm.textContent.split('·').map(x=>x.trim()).filter(Boolean);pr.splice(1,0,kc.textContent.trim());sm.textContent=pr.join(' · ')}kc.hidden=true}
+        const b='<button type="button" class="sladd" data-sladd="'+m[1]+'" aria-label="Ajouter au repas" style="flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font:inherit;font-size:13px;font-weight:700">＋ Ajouter</button>';
+        if(kc)kc.insertAdjacentHTML('afterend',b);else sh.insertAdjacentHTML('beforeend',b);
+        const cv=sh.querySelector('.slc');if(cv)cv.remove();
+      });
+    }catch(e){}
+    return r};
+  document.addEventListener('click',e=>{
+    const a=e.target.closest&&e.target.closest('#day [data-sladd]');
+    if(a){e.preventDefault();e.stopPropagation();const s=a.dataset.sladd;SLOTOPEN['d:'+s]=1;lsw('cp-slotopen',SLOTOPEN);state.pick=s;state.free=null;state.meal=null;state.pq='';renderDay();
+      setTimeout(()=>{const q=$('pq');if(q){q.scrollIntoView({block:'center'});}},60);return}
+    const b=e.target.closest&&e.target.closest('#day [data-bil]');
+    if(b){e.preventDefault();OPEN['j-bil']=!OPEN['j-bil'];lsw('cp-open',OPEN);renderDay();return}
+  },true);
+})();
+/* ===== v352 : notes de recette retirées (les notes déjà écrites restent dans les sauvegardes) ===== */
+recNotes=function(){return ''};
