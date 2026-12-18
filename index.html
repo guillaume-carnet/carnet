@@ -4346,7 +4346,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=345;
+const APPV=346;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6841,7 +6841,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 345 du 18/12 (corrections date muscu et fibres)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 346 du 18/12 (sauvegarde automatique en ligne)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6849,6 +6849,7 @@ function renderBak(){
   if(state.bmsg)h+='<p class="msg">'+esc(state.bmsg)+'</p>';
   h+=blk('s-new','dl','Copier le texte','secours si le partage ne marche pas','<div class="fm" style="border:0;padding:0"><p class="note" style="margin:0">Le bouton « Sauvegarder maintenant » suffit en général. Si le menu de partage ne s\'ouvre pas sur ton téléphone, génère le texte ici, copie-le et colle-le dans Notes. Tes photos sont incluses.</p><div class="bkb"><button type="button" class="pri" data-bk="copy">Générer et copier</button></div><label>Sauvegarde<textarea id="bt" rows="5" placeholder="La sauvegarde apparaît ici"></textarea></label><p class="note" id="bshm" style="margin:0">Le texte est compressé. Il commence par « CP1: ».</p></div>',true);
   h+=blk('s-res','copy','Restaurer','coller une sauvegarde','<div class="fm" style="border:0;padding:0"><p class="note" style="margin:0">Un fichier enregistré en pièce jointe dans Notes n\'est pas visible ici. Enregistre-le plutôt dans l\'appli Fichiers, ou copie son texte.</p><label>Choisir un fichier de sauvegarde<input type="file" id="bfile" accept="*/*"></label><label>Ou colle ta sauvegarde ici<textarea id="br" rows="4" placeholder="Colle le texte de ta sauvegarde"></textarea></label><div class="bkb"><button type="button" data-bk="check">Vérifier le contenu</button></div>'+(state.bprev?'<div class="sum"><p style="margin:0"><b>Sauvegarde du '+bdt(state.bprev.t)+' :</b> '+bsum(state.bprev)+'.</p><p class="note" style="margin:6px 0 0">La restauration remplace les données actuelles. Un point de retour est gardé automatiquement.</p></div><div class="bkb"><button type="button" class="pri" data-bk="confirm">Confirmer la restauration</button><button type="button" data-bk="cancel">Annuler</button></div>':'')+'</div>',!!state.bprev);
+  h+=ghBlock();
   h+=blk('s-auto','star','Points de retour automatiques','3 derniers jours','<p class="note" style="margin:0">L\'appli garde seule une copie par jour (sans photos), sur cet appareil. Utile si tu te trompes ; ne remplace pas la copie dans tes notes.</p><div class="crs">'+(S.length?S.map((x,i)=>'<div class="rl"><span>'+bdt(x.t)+'<br><small>'+bsum(x.o)+'</small></span><button type="button" data-bk="snap:'+i+'">Revenir</button></div>').join(''):'<p class="note">Aucune pour le moment.</p>')+(pr?'<div class="rl"><span>Avant la dernière restauration<br><small>'+bdt(pr.t)+' · '+bsum(pr.o)+'</small></span><button type="button" data-bk="pre">Revenir</button></div>':'')+'</div>',false);
   $('bak').innerHTML=h;
 }
@@ -6870,6 +6871,75 @@ document.addEventListener('click',async e=>{
   if(a==='pre'){let pr=ls('cp-prerestore',null);if(!(pr&&typeof pr==='object'&&pr.o&&typeof pr.o==='object'))pr=null;if(pr)applyBak(pr.o);return}
   if(a.startsWith('snap:')){const x=ls('cp-snaps',[])[+a.slice(5)];if(x)applyBak(x.o);return}
 });
+
+/* ===== v346 : sauvegarde automatique sur un dépôt GitHub privé ===== */
+/* réglage gardé à part (cp-gh), jamais inclus dans les sauvegardes : la clé ne sort pas du téléphone */
+const GHF='sauvegarde.txt';
+function ghCfg(){const c=ls('cp-gh',null);return c&&typeof c==='object'&&c.t&&c.r?c:null}
+function ghSave(c){lsw('cp-gh',c)}
+async function ghApi(c,method,body,raw){
+  const h={'Authorization':'Bearer '+c.t,'Accept':raw?'application/vnd.github.raw':'application/vnd.github+json'};
+  if(body)h['Content-Type']='application/json';
+  return await fetch('https://api.github.com/repos/'+c.r+'/contents/'+GHF+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}
+function ghErr(st){return st===401?'Clé refusée : elle a expiré ou elle est mal copiée.':st===403?'Clé sans droit d\'écriture sur ce dépôt (il faut « Contents : Read and write »).':st===404?'Dépôt introuvable : vérifie son nom, et que la clé y a bien accès.':'Erreur GitHub ('+st+').'}
+let GHBUSY=false;
+async function ghUpload(c){
+  if(GHBUSY)return false;GHBUSY=true;
+  try{
+    const txt=await gz(JSON.stringify(bObj(true)));
+    let sha;const g=await ghApi(c,'GET');
+    if(g.ok){sha=(await g.json()).sha}else if(g.status!==404){throw {st:g.status}}
+    const put=await ghApi(c,'PUT',{message:'Sauvegarde auto '+today(),content:b64(new TextEncoder().encode(txt)),sha});
+    if(!put.ok)throw {st:put.status};
+    c.at=Date.now();c.err='';ghSave(c);lsw('cp-lastbak',Date.now());return true
+  }catch(e){c.err=e&&e.st?ghErr(e.st):'Pas de connexion : nouvel essai à la prochaine ouverture.';if(ghCfg())ghSave(c);return false}
+  finally{GHBUSY=false}}
+async function ghFetch(c){
+  const r=await ghApi(c,'GET',null,true);
+  if(r.status===404)throw {msg:'Aucune sauvegarde sur ce dépôt pour le moment (ou dépôt introuvable).'};
+  if(!r.ok)throw {msg:ghErr(r.status)};
+  const o=JSON.parse(await ungz(await r.text()));if(!o||!o.d)throw {msg:'Le fichier sur GitHub n\'est pas une sauvegarde valide.'};return o}
+function ghBlock(){
+  const c=ghCfg();let body,sub;
+  if(c){
+    sub=c.err?'⚠ à vérifier':(c.at?'✓ dernier envoi '+(dAgo(c.at)?'il y a '+dAgo(c.at)+' j':'aujourd\'hui'):'activée');
+    body='<p class="note" style="margin:0">Une copie complète (avec photos) part sur ton dépôt privé <b>'+esc(c.r)+'</b> une fois par jour, quand tu ouvres l\'appli avec du réseau. GitHub garde toutes les versions.</p>'
+      +'<div class="sum"><p style="margin:0"><b>Dernier envoi :</b> '+(c.at?bdt(c.at):'pas encore')+'</p></div>'
+      +(c.err?'<div class="al al-warn"><p style="margin:0">'+esc(c.err)+'</p></div>':'')
+      +(state.ghmsg?'<p class="msg">'+esc(state.ghmsg)+'</p>':'')
+      +'<div class="bkb"><button type="button" class="pri" data-gh="up">Envoyer maintenant</button><button type="button" data-gh="get">Récupérer depuis GitHub</button></div>'
+      +'<div class="bkb"><button type="button" data-gh="off">Désactiver</button></div>';
+  }else{
+    sub='non activée';
+    body='<p class="note" style="margin:0">Envoie chaque jour une copie de tes données sur un dépôt GitHub <b>privé</b>, sans rien faire. Sur un nouveau téléphone, tu récupères tout avec la même clé.</p>'
+      +'<label>Dépôt privé<input id="ghr" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(state.ghr||'guillaume-carnet/carnet-sauvegarde')+'"></label>'
+      +'<label>Clé GitHub (fine-grained token)<input id="ght" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>'
+      +(state.ghmsg?'<p class="msg">'+esc(state.ghmsg)+'</p>':'')
+      +'<div class="bkb"><button type="button" class="pri" data-gh="on">Activer</button><button type="button" data-gh="geton">Récupérer une sauvegarde</button></div>'
+      +'<p class="note" style="margin:6px 0 0">La clé reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes. Donne-lui accès à ce seul dépôt.</p>';
+  }
+  if(state.ghmsg||(c&&c.err))OPEN['s-gh']=true;
+  return blk('s-gh','dl','Sauvegarde automatique en ligne',sub,'<div class="fm" style="border:0;padding:0">'+body+'</div>');
+}
+state.ghmsg='';
+function ghShowPrev(o){state.bprev=o;state.ghmsg='';OPEN['s-res']=true;renderBak();const pv=document.querySelector('[data-bk=confirm]');if(pv)pv.scrollIntoView({block:'center'})}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('#bak button[data-gh]');if(!b)return;const a=b.dataset.gh;
+  const busy=t=>{b.disabled=true;b.textContent=t};
+  if(a==='on'||a==='geton'){
+    const r=($('ghr').value||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''),t=($('ght').value||'').trim();state.ghr=r;
+    if(!/^[\w.-]+\/[\w.-]+$/.test(r)){state.ghmsg='Nom du dépôt invalide (forme : compte/depot).';renderBak();return}
+    if(!t){state.ghmsg='Colle ta clé GitHub.';renderBak();return}
+    const c={r,t,at:0,err:''};
+    if(a==='on'){busy('Envoi…');const ok=await ghUpload(c);if(ok){ghSave(c);state.ghmsg='Activée ✓ Première sauvegarde envoyée.'}else{state.ghmsg=c.err}renderBak();return}
+    busy('Récupération…');try{const o=await ghFetch(c);ghSave(c);ghShowPrev(o)}catch(x){state.ghmsg=x&&x.msg?x.msg:'Pas de connexion.';renderBak()}return}
+  const c=ghCfg();if(!c)return;
+  if(a==='up'){busy('Envoi…');const ok=await ghUpload(c);state.ghmsg=ok?'Envoyée ✓':'';renderBak();return}
+  if(a==='get'){busy('Récupération…');try{ghShowPrev(await ghFetch(c))}catch(x){state.ghmsg=x&&x.msg?x.msg:'Pas de connexion.';renderBak()}return}
+  if(a==='off'){try{localStorage.removeItem('cp-gh')}catch(x){}state.ghmsg='Sauvegarde en ligne désactivée. La clé a été effacée de ce téléphone.';renderBak();return}
+});
+/* envoi automatique : une fois par jour, à l'ouverture */
+setTimeout(()=>{const c=ghCfg();if(!c||!navigator.onLine||!location.protocol.startsWith('http'))return;if(c.at&&Date.now()-c.at<20*36e5)return;ghUpload(c).then(()=>{if(state.view==='sav')try{renderBak()}catch(x){}})},6000);
 
 /* ===== Mode cuisine ===== */
 let CK=null,CKT=null;
