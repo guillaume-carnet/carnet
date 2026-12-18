@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=357;
+const APPV=358;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 357 du 19/12 (volet recette en liste, photo dans le volet)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 358 du 19/12 (bilan du jour complet rétabli)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6199,15 +6199,6 @@ const st=document.createElement('style');st.textContent=`
       const root=$('day');if(!root)return r;
       /* 1. la grande liste « Ajouter une recette » disparaît : on ajoute depuis chaque repas */
       const sg=root.querySelector('.sug');if(sg)sg.remove();
-      /* 2. bilan du jour replié en une ligne (touche pour déplier) */
-      const hs=[...root.querySelectorAll('.sech')].find(x=>/Bilan du jour/.test(x.textContent));
-      const box=hs&&hs.nextElementSibling;
-      if(box&&box.classList.contains('sum')&&!root.querySelector('.bil1')){
-        const t=dayTot(),T=targets(),rk=Math.round(T.k-t.k),open=!!OPEN['j-bil'];
-        const f=(v,g)=>num(v,0)+'/'+fmtN(g);
-        const line='<button type="button" class="sum bil1" data-bil aria-expanded="'+open+'" style="display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;cursor:pointer"><span style="flex:1;min-width:0"><b style="font-size:22px">'+fmtN(Math.abs(rk))+'</b> <span style="font-size:13px;color:var(--muted)">'+(rk>=0?'kcal restantes':'kcal en trop')+'</span><br><small style="color:var(--muted)">P '+f(t.p,T.p)+' · G '+f(t.g,T.g)+' · L '+f(t.l,T.l)+' · F '+f(t.f,T.f)+'</small></span><i aria-hidden="true" style="font-style:normal;color:var(--muted)">'+(open?'▴':'▾')+'</i></button>';
-        box.insertAdjacentHTML('beforebegin',line);box.hidden=!open;hs.remove();
-      }
       /* 3. bouton « + Ajouter » visible sur chaque repas, même replié */
       root.querySelectorAll('.slot > .sh').forEach(sh=>{
         if(sh.querySelector('.sladd'))return;
