@@ -4346,7 +4346,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=348;
+const APPV=349;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6843,7 +6843,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 348 du 18/12 (alerte si la sauvegarde en ligne échoue)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 349 du 18/12 (copie mensuelle sur GitHub)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6879,10 +6879,10 @@ document.addEventListener('click',async e=>{
 const GHF='sauvegarde.txt';
 function ghCfg(){const c=ls('cp-gh',null);return c&&typeof c==='object'&&c.t&&c.r?c:null}
 function ghSave(c){lsw('cp-gh',c)}
-async function ghApi(c,method,body,raw){
+async function ghApi(c,method,body,raw,path){
   const h={'Authorization':'Bearer '+c.t,'Accept':raw?'application/vnd.github.raw':'application/vnd.github+json'};
   if(body)h['Content-Type']='application/json';
-  return await fetch('https://api.github.com/repos/'+c.r+'/contents/'+GHF+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}
+  return await fetch('https://api.github.com/repos/'+c.r+'/contents/'+(path||GHF)+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',headers:h,body:body?JSON.stringify(body):undefined})}
 function ghErr(st){return st===401?'Clé refusée : elle a expiré ou elle est mal copiée.':st===403?'Clé sans droit d\'écriture sur ce dépôt (il faut « Contents : Read and write »).':st===404?'Dépôt introuvable : vérifie son nom, et que la clé y a bien accès.':'Erreur GitHub ('+st+').'}
 let GHBUSY=false;
 async function ghUpload(c){
@@ -6893,6 +6893,11 @@ async function ghUpload(c){
     if(g.ok){sha=(await g.json()).sha}else if(g.status!==404){throw {st:g.status}}
     const put=await ghApi(c,'PUT',{message:'Sauvegarde auto '+today(),content:b64(new TextEncoder().encode(txt)),sha});
     if(!put.ok)throw {st:put.status};
+    /* copie mensuelle figée (mensuel/AAAA-MM.txt) : écrite une seule fois par mois, jamais écrasée */
+    const mo=today().slice(0,7);
+    if(c.mon!==mo){const mp='mensuel/'+mo+'.txt',mg=await ghApi(c,'GET',null,false,mp);
+      if(mg.status===404){const mpu=await ghApi(c,'PUT',{message:'Copie mensuelle '+mo,content:b64(new TextEncoder().encode(txt))},false,mp);if(mpu.ok)c.mon=mo}
+      else if(mg.ok)c.mon=mo}
     c.at=Date.now();c.err='';c.net=false;ghSave(c);lsw('cp-lastbak',Date.now());return true
   }catch(e){c.err=e&&e.st?ghErr(e.st):'Pas de connexion : nouvel essai à la prochaine ouverture.';c.net=!(e&&e.st);if(ghCfg())ghSave(c);return false}
   finally{GHBUSY=false}}
@@ -6905,7 +6910,7 @@ function ghBlock(){
   const c=ghCfg();let body,sub;
   if(c){
     sub=c.err?'⚠ à vérifier':(c.at?'✓ dernier envoi '+(dAgo(c.at)?'il y a '+dAgo(c.at)+' j':'aujourd\'hui'):'activée');
-    body='<p class="note" style="margin:0">Une copie complète (avec photos) part sur ton dépôt privé <b>'+esc(c.r)+'</b> une fois par jour, quand tu ouvres l\'appli avec du réseau. GitHub garde toutes les versions.</p>'
+    body='<p class="note" style="margin:0">Une copie complète (avec photos) part sur ton dépôt privé <b>'+esc(c.r)+'</b> une fois par jour, quand tu ouvres l\'appli avec du réseau. GitHub garde toutes les versions, plus une copie figée par mois (dossier « mensuel »).</p>'
       +'<div class="sum"><p style="margin:0"><b>Dernier envoi :</b> '+(c.at?bdt(c.at):'pas encore')+'</p></div>'
       +(c.err?'<div class="al al-warn"><p style="margin:0">'+esc(c.err)+'</p></div>':'')
       +(state.ghmsg?'<p class="msg">'+esc(state.ghmsg)+'</p>':'')
