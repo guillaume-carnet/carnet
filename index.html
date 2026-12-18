@@ -4346,12 +4346,14 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=347;
+const APPV=348;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
-  const nb=document.querySelector('#views button[data-v="more"]');if(nb)nb.classList.toggle('upd',!!NEWV);
+  const GA=(typeof ghAlert==='function')?ghAlert():'';const oga=document.getElementById('ghq');if(oga)oga.remove();
+  const nb=document.querySelector('#views button[data-v="more"]');if(nb)nb.classList.toggle('upd',!!NEWV||!!GA);
   const mo=document.getElementById('more');
+  if(GA&&mo&&!mo.hidden){const g=document.createElement('div');g.id='ghq';g.className='al al-warn';g.style.cssText='grid-column:span 2;margin:0 0 4px';g.innerHTML='<p style="margin:0 0 8px"><b>Sauvegarde en ligne :</b> '+esc(GA)+'</p><button type="button" class="pri" data-ghgo>Voir la sauvegarde</button>';mo.insertBefore(g,mo.firstChild)}
   if(!NEWV||!mo||mo.hidden)return;
   const d=document.createElement('div');d.id='updq';d.className='al al-warn';d.style.cssText='grid-column:span 2;margin:0 0 4px';
   d.innerHTML='<p style="margin:0 0 8px"><b>Nouvelle version disponible.</b> Un appui pour la charger.</p><button type="button" class="pri" data-refresh>Mettre à jour</button>';
@@ -6841,7 +6843,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 347 du 18/12 (confirmation avant de désactiver la sauvegarde en ligne)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 348 du 18/12 (alerte si la sauvegarde en ligne échoue)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6891,8 +6893,8 @@ async function ghUpload(c){
     if(g.ok){sha=(await g.json()).sha}else if(g.status!==404){throw {st:g.status}}
     const put=await ghApi(c,'PUT',{message:'Sauvegarde auto '+today(),content:b64(new TextEncoder().encode(txt)),sha});
     if(!put.ok)throw {st:put.status};
-    c.at=Date.now();c.err='';ghSave(c);lsw('cp-lastbak',Date.now());return true
-  }catch(e){c.err=e&&e.st?ghErr(e.st):'Pas de connexion : nouvel essai à la prochaine ouverture.';if(ghCfg())ghSave(c);return false}
+    c.at=Date.now();c.err='';c.net=false;ghSave(c);lsw('cp-lastbak',Date.now());return true
+  }catch(e){c.err=e&&e.st?ghErr(e.st):'Pas de connexion : nouvel essai à la prochaine ouverture.';c.net=!(e&&e.st);if(ghCfg())ghSave(c);return false}
   finally{GHBUSY=false}}
 async function ghFetch(c){
   const r=await ghApi(c,'GET',null,true);
@@ -6921,6 +6923,11 @@ function ghBlock(){
   if(state.ghmsg||(c&&c.err))OPEN['s-gh']=true;
   return blk('s-gh','dl','Sauvegarde automatique en ligne',sub,'<div class="fm" style="border:0;padding:0">'+body+'</div>');
 }
+/* alerte visible (point rouge sur « Plus ») : vrai problème de clé/dépôt, ou plus aucun envoi réussi depuis 3 jours */
+function ghAlert(){const c=ghCfg();if(!c)return '';if(GHBUSY)return '';
+  if(c.err&&!c.net)return c.err;
+  const ref=c.at||c.since||0;if(ref&&Date.now()-ref>3*864e5)return 'aucun envoi réussi depuis '+dAgo(ref)+' jours. Ouvre l\'appli avec du réseau, ou vérifie la clé.';
+  return ''}
 state.ghmsg='';
 function ghShowPrev(o){state.bprev=o;state.ghmsg='';OPEN['s-res']=true;renderBak();const pv=document.querySelector('[data-bk=confirm]');if(pv)pv.scrollIntoView({block:'center'})}
 document.addEventListener('click',async e=>{
@@ -6934,14 +6941,15 @@ document.addEventListener('click',async e=>{
     if(a==='on'){busy('Envoi…');const ok=await ghUpload(c);if(ok){ghSave(c);state.ghmsg='Activée ✓ Première sauvegarde envoyée.'}else{state.ghmsg=c.err}renderBak();return}
     busy('Récupération…');try{const o=await ghFetch(c);ghSave(c);ghShowPrev(o)}catch(x){state.ghmsg=x&&x.msg?x.msg:'Pas de connexion.';renderBak()}return}
   const c=ghCfg();if(!c)return;
-  if(a==='up'){busy('Envoi…');const ok=await ghUpload(c);state.ghmsg=ok?'Envoyée ✓':'';renderBak();return}
+  if(a==='up'){busy('Envoi…');const ok=await ghUpload(c);state.ghmsg=ok?'Envoyée ✓':'';renderBak();try{updInject()}catch(x){}return}
   if(a==='get'){busy('Récupération…');try{ghShowPrev(await ghFetch(c))}catch(x){state.ghmsg=x&&x.msg?x.msg:'Pas de connexion.';renderBak()}return}
   if(a==='off'){state.ghoff=true;state.ghmsg='';renderBak();return}
   if(a==='offno'){state.ghoff=false;renderBak();return}
   if(a==='offyes'){state.ghoff=false;try{localStorage.removeItem('cp-gh')}catch(x){}state.ghmsg='Sauvegarde en ligne désactivée. La clé a été effacée de ce téléphone.';renderBak();return}
 });
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-ghgo]');if(!g)return;e.preventDefault();OPEN['s-gh']=true;lsw('cp-open',OPEN);state.view='sav';const m=$('more');if(m)m.hidden=true;try{renderChips()}catch(x){}render();renderViews();try{renderBak()}catch(x){}window.scrollTo(0,0);setTimeout(()=>{const d=document.querySelector('details[data-k=s-gh]');if(d)d.scrollIntoView({block:'start'})},100)});
 /* envoi automatique : une fois par jour, à l'ouverture */
-setTimeout(()=>{const c=ghCfg();if(!c||!navigator.onLine||!location.protocol.startsWith('http'))return;if(c.at&&Date.now()-c.at<20*36e5)return;ghUpload(c).then(()=>{if(state.view==='sav')try{renderBak()}catch(x){}})},6000);
+setTimeout(()=>{const c=ghCfg();if(!c||!navigator.onLine||!location.protocol.startsWith('http'))return;if(c.at&&Date.now()-c.at<20*36e5)return;ghUpload(c).then(()=>{try{updInject()}catch(x){}if(state.view==='sav')try{renderBak()}catch(x){}})},6000);
 
 /* ===== Mode cuisine ===== */
 let CK=null,CKT=null;
