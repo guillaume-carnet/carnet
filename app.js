@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=356;
+const APPV=357;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 356 du 19/12 (vérifie les mises à jour au retour sur l\'appli)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 357 du 19/12 (volet recette en liste, photo dans le volet)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6286,6 +6286,17 @@ recNotes=function(){return ''};
       const ck=root.querySelector('[data-cook]'),row=ck&&ck.closest('.brow');
       let after=sm;
       [rec,out(row)?row:null].forEach(el=>{if(!el)return;if(after)after.after(el);else adv.prepend(el);after=el});
+      /* v357 : volet en liste uniforme (une ligne par action, avec icône) */
+      adv.classList.add('advl');
+      const IC=[['[data-cook]','👨‍🍳'],['[data-mcalc]','⚖️'],['[data-mreset]','↺'],['[data-cdel]','🗑️'],['.cbtn[data-i]','🛒']];
+      IC.forEach(([q,ic])=>adv.querySelectorAll(q).forEach(b=>{if(b.closest('details[data-i] .rec'))return;b.textContent=b.textContent.replace(/^[⚖↺+\s]+/,'');b.insertAdjacentHTML('afterbegin','<span class="aic" aria-hidden="true">'+ic+'</span>')}));
+      /* photo : « Ajouter / Changer / Retirer ma photo » passent aussi dans le volet */
+      {const pl=root.querySelector('.prow label.plab'),pd=root.querySelector('.prow .pdel');
+        if(pl||pd){const w=document.createElement('div');w.className='brow';
+          if(pl){const inp=pl.querySelector('input');const txt=pl.childNodes[0]&&pl.childNodes[0].nodeType===3?pl.childNodes[0].textContent:'Ajouter ma photo';pl.textContent='';pl.insertAdjacentHTML('afterbegin','<span class="aic" aria-hidden="true">📷</span>'+txt);if(inp)pl.appendChild(inp);w.appendChild(pl)}
+          if(pd){pd.insertAdjacentHTML('afterbegin','<span class="aic" aria-hidden="true">✕</span>');w.appendChild(pd)}
+          adv.appendChild(w);const pr=root.querySelector('.prow');if(pr&&!pr.querySelector('.pinfo'))pr.remove()}}
+      if(rec){const rs=rec.querySelector(':scope > summary');if(rs)rs.innerHTML='<span class="aic" aria-hidden="true">📖</span>Voir la recette'}
       return t.innerHTML;
     }catch(e){return h}
   };
@@ -6300,3 +6311,17 @@ recNotes=function(){return ''};
   window.addEventListener('focus',()=>{if(Date.now()-last>60000)chk()});
   setInterval(()=>{if(document.visibilityState==='visible')chk()},30*60000);
 })();
+
+/* ===== v357 : style du volet de la carte recette ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+details.advd.advl .brow{display:flex;flex-direction:column;gap:0;margin:0}
+details.advd.advl .brow>button.cbtn2,details.advd.advl .brow>label.plab,details.advd.advl .brow>button,details.advd.advl>details[data-i]>summary{display:flex!important;align-items:center;gap:12px;width:100%;min-height:50px;padding:12px 4px!important;margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;background-image:none!important;box-shadow:none!important;color:var(--ink)!important;font:inherit!important;font-size:15px!important;font-weight:600!important;text-align:left;justify-content:flex-start!important;list-style:none}
+details.advd.advl>details[data-i]>summary::-webkit-details-marker{display:none}
+details.advd.advl .brow>button::after,details.advd.advl .brow>label.plab::after,details.advd.advl>details[data-i]>summary::after{content:'›'!important;margin-left:auto;color:var(--muted);font-size:20px;font-weight:400;transform:none!important;background:none!important;position:static!important;width:auto!important;height:auto!important}
+details.advd.advl>details[data-i][open]>summary::after{content:'⌄'!important}
+details.advd.advl .aic{font-size:19px;width:26px;text-align:center;flex:none}
+details.advd.advl .brow>button.on{color:var(--accent)!important}
+details.advd.advl>details[data-i]{margin:0;border:0}
+`;document.head.appendChild(st)})();
+
+(function(){const st=document.createElement('style');st.textContent='details.advd.advl .brow>label.plab{cursor:pointer;position:relative}';document.head.appendChild(st)})();
