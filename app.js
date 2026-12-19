@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=361;
+const APPV=362;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,7 +5599,7 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 361 du 19/12 (texte du menu Ajouter corrigé)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
+  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 362 du 19/12 (Actualiser rangé dans Données)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
@@ -6332,4 +6332,11 @@ details.advd.advl>details[data-i]{margin:0;border:0}
   const rw=renderWeek;renderWeek=function(){const r=rw.apply(this,arguments);try{put('week',['wpick','wfree','wmeal'])}catch(e){}return r};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pkx]');if(!b)return;e.preventDefault();e.stopPropagation();
     const k=b.dataset.pkx;state[k]=null;if(k[0]==='w')renderWeek();else renderDay()},true);
+})();
+
+/* ===== v362 : menu Plus — « Actualiser » passe dans la rubrique Données, sous Sauvegarde ===== */
+(function(){
+  const mv=()=>{const m=$('more');if(!m)return;const r=m.querySelector(':scope > .mt-ref'),s=m.querySelector(':scope > .mt-sav');if(r&&s&&s.nextElementSibling!==r)s.after(r)};
+  const rv=renderViews;renderViews=function(){const x=rv.apply(this,arguments);try{mv()}catch(e){}return x};
+  try{mv()}catch(e){}
 })();
