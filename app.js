@@ -2608,7 +2608,7 @@ function renderViews(){
   /* v245 : en arrivant dans « Mes aliments / marques », tous les onglets sont repliés */
   if(state.view==='mes'&&window.__lvw!=='mes'){['m-add','m-fs','m-bulk','m-list'].forEach(k=>{OPEN[k]=false})}
   window.__lvw=state.view;
-  try{const lb0=ls('cp-lastbak',0);MSUB.sav=lb0?(dAgo(lb0)?'Dernière : il y a '+dAgo(lb0)+' j':'Dernière : aujourd\'hui'):'Jamais sauvegardé'}catch(e){}
+  try{const lb0=ls('cp-lastbak',0);MSUB.sav=lb0?'Dernière : '+calAgo(lb0):'Jamais sauvegardé'}catch(e){}
   document.documentElement.dataset.tab=VIEWS.some(v=>v[0]===state.view)?state.view:'plus';
   const inMore=MORE.some(m=>m[0]===state.view)||state.view==='mes';
   $('views').innerHTML=VIEWS.map(([k,l])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(state.view===k&&$('more').hidden)+'">'+ICONS[k]+'<span>'+l+'</span></button>').join('')+'<button type="button" data-v="more" aria-pressed="'+(inMore||!$('more').hidden)+'" aria-expanded="'+(!$('more').hidden)+'">'+ICONS.more+'<span>Plus</span></button>';
@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=363;
+const APPV=364;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5600,7 +5600,7 @@ function renderBak(){
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
-  h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?(dAgo(lb)?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':''):'aujourd\'hui')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
+  h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?calAgo(lb)+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
   h+='<div class="'+(emp?'al al-warn':'sum')+'"><p style="margin:0"><b>Données sur cet appareil :</b> '+bsum(cur)+'.'+(emp?' <b>Rien à sauvegarder pour le moment</b> : cette version n\'a pas tes données. Si tu les avais dans l\'ancienne version, fais la sauvegarde là-bas.':'')+'</p></div>';
   if(state.bmsg)h+='<p class="msg">'+esc(state.bmsg)+'</p>';
@@ -6342,3 +6342,24 @@ details.advd.advl>details[data-i]{margin:0;border:0}
 
 /* ===== v363 : écran Sauvegarde — bouton « Sauvegarder maintenant » au style de l'appli ===== */
 (function(){const st=document.createElement('style');st.textContent='#bak button[data-bkq]{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:16px;min-height:52px;color:#fff;cursor:pointer;box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 30%,transparent)}';document.head.appendChild(st)})();
+
+/* ===== v364 : « aujourd'hui / hier / il y a N jours » selon le calendrier (et plus les heures écoulées) ===== */
+function calDays(ts){const a=new Date(ts),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
+function calAgo(ts){const n=calDays(ts);return n<=0?'aujourd\'hui':n===1?'hier':'il y a '+n+' jours'}
+/* ===== v364 : écran Sauvegarde — les 3 infos regroupées dans un volet repliable ===== */
+(function(){
+  const rb=renderBak;
+  renderBak=function(){
+    const r=rb.apply(this,arguments);
+    try{
+      const root=$('bak');if(!root||root.querySelector('[data-k="s-info"]'))return r;
+      const want=[/Protection du stockage/,/Dernière sauvegarde copiée/,/Données sur cet appareil/];
+      const els=want.map(re=>[...root.children].find(c=>re.test(c.textContent))).filter(Boolean);
+      if(!els.length)return r;
+      const lb=ls('cp-lastbak',0),warn=els.some(e=>e.classList.contains('al-warn'));
+      const sub=(state.pers===1?'stockage protégé ✓':'stockage non protégé')+' · copie : '+(lb?calAgo(lb):'jamais');
+      els[0].insertAdjacentHTML('beforebegin',blk('s-info','star','Infos',(warn?'⚠ ':'')+sub,''));
+      const bb=root.querySelector('[data-k="s-info"] .bb');els.forEach(e=>bb.appendChild(e));
+    }catch(e){}
+    return r};
+})();
