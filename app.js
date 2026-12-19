@@ -2608,7 +2608,7 @@ function renderViews(){
   /* v245 : en arrivant dans « Mes aliments / marques », tous les onglets sont repliés */
   if(state.view==='mes'&&window.__lvw!=='mes'){['m-add','m-fs','m-bulk','m-list'].forEach(k=>{OPEN[k]=false})}
   window.__lvw=state.view;
-  try{const lb0=ls('cp-lastbak',0);MSUB.sav=lb0?'Dernière : il y a '+dAgo(lb0)+' j':'Jamais sauvegardé'}catch(e){}
+  try{const lb0=ls('cp-lastbak',0);MSUB.sav=lb0?(dAgo(lb0)?'Dernière : il y a '+dAgo(lb0)+' j':'Dernière : aujourd\'hui'):'Jamais sauvegardé'}catch(e){}
   document.documentElement.dataset.tab=VIEWS.some(v=>v[0]===state.view)?state.view:'plus';
   const inMore=MORE.some(m=>m[0]===state.view)||state.view==='mes';
   $('views').innerHTML=VIEWS.map(([k,l])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(state.view===k&&$('more').hidden)+'">'+ICONS[k]+'<span>'+l+'</span></button>').join('')+'<button type="button" data-v="more" aria-pressed="'+(inMore||!$('more').hidden)+'" aria-expanded="'+(!$('more').hidden)+'">'+ICONS.more+'<span>Plus</span></button>';
@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=362;
+const APPV=363;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5599,9 +5599,8 @@ function renderBak(){
   h+='<button type="button" class="pri" data-bkq style="margin:0 0 12px;min-height:50px;width:100%">Sauvegarder maintenant</button>';
   const old=!lb||dAgo(lb)>=7;
   if(old)h+='<div class="al al-warn"><p style="margin:0"><b>Pense à sauvegarder :</b> '+(lb?'ta dernière sauvegarde date de '+dAgo(lb)+' jours.':'tu n\'as encore jamais fait de sauvegarde.')+' Une par semaine suffit.</p></div>';
-  h+='<p class="note" style="margin:0 0 6px">Version du carnet : 362 du 19/12 (Actualiser rangé dans Données)<button type="button" class="nretry" data-refresh style="margin:0 0 0 8px">↻ Actualiser</button></p>';
   h+='<div class="sum"><p style="margin:0"><b>Protection du stockage :</b> '+(state.pers===1?'activée ✓ (l\'appareil évite d\'effacer tes données automatiquement)':state.pers===2?'non accordée par ce navigateur : la sauvegarde manuelle est ta sécurité':'vérification…')+'</p></div>';
-  h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':'')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
+  h+='<div class="sum"><p style="margin:0"><b>Dernière sauvegarde copiée :</b> '+(lb?(dAgo(lb)?'il y a '+dAgo(lb)+' jour'+(dAgo(lb)>1?'s':''):'aujourd\'hui')+' ('+bdt(lb)+')':'jamais')+'</p></div>';
   const cur=bObj(false),emp=!(cur.d['cp-w']||[]).length&&!Object.keys(cur.d['cp-log']||{}).length&&!(cur.d['cp-foods']||[]).length&&!(cur.d['cp-cr']||[]).length&&!(cur.d['cp-fav']||[]).length;
   h+='<div class="'+(emp?'al al-warn':'sum')+'"><p style="margin:0"><b>Données sur cet appareil :</b> '+bsum(cur)+'.'+(emp?' <b>Rien à sauvegarder pour le moment</b> : cette version n\'a pas tes données. Si tu les avais dans l\'ancienne version, fais la sauvegarde là-bas.':'')+'</p></div>';
   if(state.bmsg)h+='<p class="msg">'+esc(state.bmsg)+'</p>';
@@ -6336,7 +6335,10 @@ details.advd.advl>details[data-i]{margin:0;border:0}
 
 /* ===== v362 : menu Plus — « Actualiser » passe dans la rubrique Données, sous Sauvegarde ===== */
 (function(){
-  const mv=()=>{const m=$('more');if(!m)return;const r=m.querySelector(':scope > .mt-ref'),s=m.querySelector(':scope > .mt-sav');if(r&&s&&s.nextElementSibling!==r)s.after(r)};
+  const mv=()=>{const m=$('more');if(!m)return;const r=m.querySelector(':scope > .mt-ref'),s=m.querySelector(':scope > .mt-sav');if(r&&s&&s.nextElementSibling!==r)s.after(r);const sm=r&&r.querySelector('small');if(sm)sm.textContent='Version '+APPV+' · vérifier les mises à jour'};
   const rv=renderViews;renderViews=function(){const x=rv.apply(this,arguments);try{mv()}catch(e){}return x};
   try{mv()}catch(e){}
 })();
+
+/* ===== v363 : écran Sauvegarde — bouton « Sauvegarder maintenant » au style de l'appli ===== */
+(function(){const st=document.createElement('style');st.textContent='#bak button[data-bkq]{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:16px;min-height:52px;color:#fff;cursor:pointer;box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 30%,transparent)}';document.head.appendChild(st)})();

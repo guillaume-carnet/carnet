@@ -9,4 +9,4 @@ Appli web (PWA) hébergée sur GitHub Pages.
 - `scan.js` : scanner de codes-barres (utilise `zxing.min.js`)
 - `sw.js` : cache hors ligne
 
-Nouvelle version : augmenter le même numéro dans `index.html` (`?v=N` sur style, recettes, app, scan) et dans `app.js` (`const APPV=N` et « Version du carnet : N »).
+Nouvelle version : augmenter le même numéro dans `index.html` (`?v=N` sur style, recettes, app, scan) et dans `app.js` (`const APPV=N`). La version s'affiche sur la tuile Actualiser du menu Plus.
