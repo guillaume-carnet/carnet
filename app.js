@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=364;
+const APPV=365;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -6363,3 +6363,6 @@ function calAgo(ts){const n=calDays(ts);return n<=0?'aujourd\'hui':n===1?'hier':
     }catch(e){}
     return r};
 })();
+
+/* ===== v365 : « Cuisiner » n'ouvre plus qu'un seul écran (celui avec les ingrédients à cocher) ===== */
+document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-cook]');if(!o)return;e.preventDefault();e.stopImmediatePropagation();try{openCook(+o.dataset.cook)}catch(x){}},true);
