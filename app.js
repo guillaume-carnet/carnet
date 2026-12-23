@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=366;
+const APPV=367;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5992,11 +5992,13 @@ function analyse(name,title){
       const top=h.sets.reduce((a,x)=>(!a||x[0]>a[0]||(x[0]===a[0]&&x[1]>a[1]))?x:a,null);
       if(!rec||top[0]>rec.w||(top[0]===rec.w&&top[1]>rec.r))rec={w:top[0],r:top[1],d:h.d};
     }
-    h.up=up;
+    /* gain = mieux que la même séance d'avant, même sans battre le record (v367) */
+    const pv=q.last;h.pv=pv||null;h.gain=!!pv&&(c.bw?s.tot>pv.s.tot:(s.W>pv.s.W||(s.W===pv.s.W&&s.sumW>pv.s.sumW)));
+    q.last=h;h.up=up;
   });
   const nAll=H.length;let same=false;
   if(title){const F=H.filter(h=>hnorm(h.t)===hnorm(title));if(F.length){H=F;same=true}}
-  let lastUp=0;H.forEach((h,i)=>{if(h.up)lastUp=i});
+  let lastUp=0;H.forEach((h,i)=>{if(h.up||h.gain)lastUp=i});
   const L=H[H.length-1],P=H.length>1?H[H.length-2]:null,s=L.s;
   const stag=H.length-1-lastUp;
   /* objectif de la prochaine séance */
@@ -6019,6 +6021,12 @@ function analyse(name,title){
     }
   }
   if(stag>=3&&cls!=='up'){cls='warn';v='⚠️ '+stag+' séances sans progrès';nt='Essaie : descente lente (3-4 s), 1 série en plus, ou baisse de 10 % et remonte. Vérifie aussi sommeil et calories.'}
+  else if(L.gain&&!L.up&&cls!=='up'&&(c.bw||s.atW.length===N)){
+    /* mieux que la fois d'avant, record pas encore battu (v367) */
+    const pv=L.pv,B=H.reduce((a,h)=>{const x=h.s,y=a.s;return (c.bw?x.tot>y.tot:(x.W>y.W||(x.W===y.W&&x.sumW>y.sumW)))?h:a},H[0]);
+    const g=c.bw?s.tot-pv.s.tot:s.sumW-pv.s.sumW;
+    const plus=!c.bw&&s.W>pv.s.W?'Charge plus lourde que le ':!c.bw&&pv.s.atW.length!==N?'Plus de séries à '+n1(s.W)+' kg que le ':'+'+g+' rep'+(g>1?'s':'')+' depuis le ';
+    cls='keep';v='📈 '+plus+dfr(pv.d);nt='Record à battre : '+setsTxt(B.sets)+' ('+dfr(B.d)+')'}
   /* tendance 1RM estimé sur ~4 semaines */
   let tr=null;
   if(!c.bw&&H.length>=2){const ref=H.filter(h=>dDiff(h.d,L.d)>=21);const r0=ref.length?ref[ref.length-1]:H[0];if(r0!==L)tr={from:r0.s.e1,to:s.e1,d:r0.d}}
@@ -6047,7 +6055,7 @@ function cardEx(a,open){
     }
     h+='<div><small>Séances</small><b>'+a.H.length+'</b><i>'+(a.stag?a.stag+' sans progrès':'en progrès')+'</i></div></div>';
     if(pts.length>=2)h+='<div class="hv-chart">'+spark(pts,300,70)+'<small>'+(c.bw?'Total de reps':'Force estimée (1RM)')+' · '+dfr(a.H[0].d)+' → '+dfr(a.L.d)+'</small></div>';
-    h+='<div class="hv-tab">'+a.H.slice(-10).reverse().map(x=>'<div class="hv-row"><span>'+dfr(x.d)+'</span><span>'+setsTxt(x.sets)+'</span><span>'+(x.up?'<b class="p">↑</b>':'')+'</span></div>').join('')+'</div>';
+    h+='<div class="hv-tab">'+a.H.slice(-10).reverse().map(x=>'<div class="hv-row"><span>'+dfr(x.d)+'</span><span>'+setsTxt(x.sets)+'</span><span>'+(x.up||x.gain?'<b class="p">↑</b>':'')+'</span></div>').join('')+'</div>';
     const o=(v,cur,lab)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+lab+'</option>';
     h+='<div class="hv-cfg"><label>Fourchette<select data-hvr="'+esc(a.n)+'">'+[[5,8],[6,10],[8,12],[8,15],[10,15],[12,20],[8,20]].map(r=>o(r[0]+'-'+r[1],c.lo+'-'+c.hi,r[0]+' à '+r[1]+' reps')).join('')+'</select></label>'+(c.bw?'':'<label>Palier de charge<select data-hvi="'+esc(a.n)+'">'+[1,1.25,2,2.5,4,5,10].map(v=>o(String(v),String(c.inc),'+'+n1(v)+' kg')).join('')+'</select></label>')+'</div>';
     h+='</div>';
