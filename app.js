@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=368;
+const APPV=369;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -3647,7 +3647,7 @@ function realTDEE(){
     return r};
 })();
 /* v294 : Repas libres (raclette, fêtes, restaurant) + budget du repas libre */
-const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[450,7,3,44,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[140,3,13,8,1.5],hv:[30,2,4,.2,3],sau:[100,1,6,8,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],gri:[150,32,.5,2.5,0],jbl:[110,20,1,3,0],ros:[380,25,1,30,0],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0],bpo:[105,21,1,2,0],cz:[450,24,2,38,0],bc:[122,21,.5,4,0],chv:[330,23,.7,26,0]};
+const FLC={fro:[330,22,.5,26,0],pdt:[80,2,17,.1,2],cha:[200,25,1,11,0],sal:[15,1,2,0,1],fon:[380,26,1,30,0],pai:[270,9,55,1.5,3],reb:[330,20,.5,27,0],lar:[280,17,0,23,0],oig:[40,1,9,.1,2],cre:[150,3,4,15,0],chi:[540,6,50,35,4],can:[300,9,30,15,2],cah:[600,25,10,50,8],fog:[530,7,2,55,0],cof:[250,.5,60,0,1],smk:[185,23,0,10,0],bli:[250,7,40,7,1.5],hui:[70,9,4,2,0],din:[150,29,0,3.5,0],mar:[170,2.5,36,1.5,5],gra:[150,4,13,9,1.5],hv:[30,2,4,.2,3],sau:[150,2,5,13.5,0],pfr:[350,22,1,28,0],bue:[350,4,45,18,1],cho:[540,7,57,31,2],piz:[250,11,30,9,2],bur:[250,13,22,12,1.5],fri:[300,3.5,38,15,3.5],pat:[180,7,22,7,1.5],kbb:[220,12,20,10,2],plt:[150,10,10,7,1.5],des:[300,4,40,14,1],vin:[85,0,2.5,0,0],cha2:[80,0,1.5,0,0],gfm:[150,10,6,9,.5],gri:[150,32,.5,2.5,0],jbl:[110,20,1,3,0],ros:[380,25,1,30,0],nvE:[450,22,32,25,2],nvS:[300,20,10,18,.5],nvO:[150,0,22,0,.5],nvP:[680,40,55,30,5],nvF:[180,8,6,14,0],nvC:[300,4,32,17,1],nvU:[250,9,30,9,2],bie:[43,.3,3.5,0,0],bpo:[105,21,1,2,0],cz:[450,24,2,38,0],bc:[122,21,.5,4,0],chv:[330,23,.7,26,0]};
 const FLP=[
 {g:'Raclette, fondue, tartiflette',m:[
  {n:'Raclette',c:[['fro',100,150,200],['pdt',200,300,350],['cha',40,80,100],['sal',50,80,100]],lab:['4 tranches','6 tranches','8 tranches']},
@@ -3797,22 +3797,22 @@ function X(n,f,pc,u,d,r){XI.push({n,f:typeof f==='string'?FLC[f]:f,pc,u,d,r})}
 X('Chips','chi',25,'poignées',2,'1 poignée ≈ 25 g');
 X("Canapés d'apéritif",'can',15,'canapés',4,'1 canapé ≈ 15 g');
 X('Cacahuètes','cah',30,'petites poignées',1,'1 petite poignée ≈ 30 g');
-X('Foie gras','fog',40,'tranches',1,'1 tranche épaisse ≈ 40 g');
+X('Foie gras','fog',50,'tranches',1,'1 tranche de 1 cm ≈ 50 g, 0,5 pour une petite');
 X('Toasts ou pain (foie gras)','pai',20,'toasts',2,'1 toast ≈ 20 g');
 X('Confiture de figue','cof',20,'cuillères à soupe',1,'1 cuillère à soupe ≈ 20 g');
 X('Saumon fumé','smk',40,'tranches',2,'1 tranche ≈ 40 g');
 X('Blinis','bli',20,'blinis',3,'1 blini ≈ 20 g');
-X('Crème (blinis)','cre',15,'cuillères à soupe',1,'1 cuillère à soupe ≈ 15 g');
+X('Crème (blinis)',[300,2.3,3,31,0],15,'cuillères à soupe',1,'1 cuillère à soupe ≈ 15 g de crème entière');
 X('Huîtres','hui',10,'huîtres',6,'1 huître ≈ 10 g de chair');
 X('Gratin de fruits de mer','gfm',150,'louches',2,'1 louche ≈ 150 g');
 X('Dinde rôtie','din',75,'tranches',2,'1 tranche ≈ 75 g');
-X('Marrons','mar',15,'marrons',7,'1 marron ≈ 15 g');
+X('Marrons','mar',10,'marrons',7,'1 marron ≈ 10 g');
 X('Gratin dauphinois','gra',125,'louches',2,'1 louche ≈ 125 g');
 X('Haricots verts','hv',25,'cuillères à soupe',4,'1 cuillère à soupe ≈ 25 g');
 X('Sauce','sau',15,'cuillères à soupe',2,'1 cuillère à soupe ≈ 15 g');
-X('Fromages (plateau)','pfr',20,'morceaux',3,'1 morceau (un dé) ≈ 20 g');
+X('Fromages (plateau)','pfr',30,'morceaux',2,'1 morceau ≈ 30 g');
 X('Pain (fromages)','pai',20,'tranches de baguette',2,'1 tranche ≈ 20 g');
-X('Bûche de Noël','bue',90,'parts',1,'1 part fine ≈ 90 g');
+X('Bûche de Noël','bue',100,'parts',1,'1 part ≈ 100 g, 0,5 pour une part fine');
 X('Chocolats','cho',10,'carrés',4,'1 carré ≈ 10 g');
 X('Champagne','cha2',120,'coupes',1,'1 coupe = 12 cl');
 X('Vin','vin',120,'verres',1,'1 verre = 12 cl');
@@ -3835,10 +3835,10 @@ X('Blanc de poulet (tranches fines)','bpo',25,'tranches',3,'1 tranche fine ≈ 2
 X('Chorizo','cz',8,'tranches',4,'1 tranche ≈ 8 g');
 X('Bacon fumé Carrefour','bc',24,'tranches',3,'1 tranche ≈ 24 g (bacon fumé Carrefour)');
 X('Salade et cornichons','sal',80,'petites assiettes',1,'1 petite assiette ≈ 80 g');
-X('Fromage de la fondue','fon',120,'portions',1,'1 portion ≈ 120 g de fromage');
+X('Fromage de la fondue','fon',150,'portions',1,'1 portion ≈ 150 g de fromage');
 X('Cubes de pain (fondue)','pai',10,'cubes',10,'1 cube ≈ 10 g');
 X('Tartiflette','tar',450,'assiettes',1,'1 assiette bien garnie ≈ 450 g');
-X('Pizza','piz',55,'parts (1/6 de pizza)',6,'1 part = 1/6 de pizza ≈ 55 g');
+X('Pizza','piz',70,'parts (1/6 de pizza)',6,'1 part = 1/6 de pizza ≈ 70 g');
 X('Burger','bur',250,'burgers',1,'1 burger ≈ 250 g');
 X('Frites','fri',150,'portions',1,'1 portion ≈ 150 g');
 X('Pâtes (carbonara, bolognaise…)','pat',400,'assiettes',1,'1 assiette ≈ 400 g');
@@ -3897,6 +3897,15 @@ function xSet(k,n){const e=xEnt(k),g=xGet(e);if(!g)return;n=Math.max(0,Math.min(
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xqm],[data-xqp]');if(!b)return;const k=b.dataset.xqm||b.dataset.xqp,en=xEnt(k),g=xGet(en);if(!g)return;const st=g.x.pc>=100?0.5:1;xSet(k,Math.max(0,g.c+(b.dataset.xqp?st:-st)))});
   document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.xqi===undefined)return;const v=parseFloat(String(t.value).replace(',','.'));const g=xGet(xEnt(t.dataset.xqi));if(!g)return;xSet(t.dataset.xqi,isFinite(v)?v:g.c)});
 })();
+/* v369 : portions revues ; les repas libres déjà prévus pour les jours à venir sont recalculés une seule fois */
+setTimeout(function(){try{
+  if(ls('cp-xfix369',0))return;
+  const td=today();let n=0;
+  Object.keys(WEEKS).forEach(mk=>{const q=mk.split('-').map(Number);(WEEKS[mk]||[]).forEach((arr,i)=>{
+    if(!Array.isArray(arr)||flIso(new Date(q[0],q[1]-1,q[2]+i))<=td)return;
+    arr.forEach(e=>{const g=xGet(e);if(!g)return;const t=xTot(g.x,g.c);if(e.k!==t[0]||e.l!==t[3]){e.k=t[0];e.p=t[1];e.g=t[2];e.l=t[3];e.f=t[4];n++}})})});
+  if(n){const o={};Object.keys(WEEKS).forEach(k=>{if(WEEKS[k].some(d=>d.length))o[k]=WEEKS[k]});lsw('cp-weeks',o)}
+  lsw('cp-xfix369',1);if(n){loadWeek();renderWeek()}}catch(e){console.error(e)}},0);
 function flDays(){const n=new Date(),k=new Set();for(let i=0;i<7;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)),wk=WEEKS[flIso(mon)],di=(d.getDay()+6)%7;if(wk&&wk[di]&&wk[di].some(e=>e.fl))k.add(i)}return k.size}
 
 /* v293 : Mon maintien (poids moyen sur 7 jours, semaine par semaine) */
