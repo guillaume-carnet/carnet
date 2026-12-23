@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=365;
+const APPV=366;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -5846,7 +5846,7 @@ try{PSEA.splice(0,PSEA.length,
  {k:'lun',d:1,j:'Lundi',t:'Pectoraux / Triceps',m:'50-60 min',x:[['Développé Couché (Barre)','4 x 6-10','2 min'],['Développé Couché Incliné (Haltère)','4 x 8-15','90 s'],['Écarté (Haltère)','3 x 8-15','60 s'],['Pompes','3 x max','60 s'],['Skullcrusher (Barre)','3 x 8-12','60-90 s'],['Extension Triceps (Haltère)','3 x 8-15','60 s']]},
  {k:'mar',d:2,j:'Mardi',t:'Dos / Biceps',m:'55-60 min',x:[['Rowing Penché (Barre)','4 x 6-10','2 min'],['Rowing Haltère','4 x 8-15','90 s'],['Pull-Over (Haltère)','3 x 8-15','60 s'],['Oiseau Penché (Haltère)','3 x 8-15','45-60 s'],['Curl Biceps (Barre)','4 x 8-12','60-90 s'],['Curl Marteau (Haltère)','4 x 8-15','60 s'],['Curl Incliné Assis (Haltère)','3 x 8-15','60 s']]},
  {k:'ven',d:5,j:'Jambes',t:'Cuisses, fessiers, mollets',m:'50-60 min',x:[['Squat (Barre)','4 x 6-10','2-3 min'],['Soulevé de Terre Jambes Tendues','3 x 8-12','2 min'],['Fentes (Haltère)','3 x 8-15 / jambe','90 s'],['Relevé de Bassin (Barre)','3 x 6-10','90 s'],['Extension Mollets Debout','3 x 10-20','45 s']]},
- {k:'sam',d:6,j:'Samedi',t:'Épaules / Full body',m:'50 min',x:[['Développé Militaire (Barre)','4 x 6-10','90-120 s'],['Élévation Latérale (Haltère)','4 x 8-15','45-60 s'],['Développé Couché (Barre)','3 x 10 (léger)','90 s'],['Rowing Haltère','3 x 12 (léger)','60-90 s'],['Curl Biceps (Barre)','3 x 10','60 s']]},
+ {k:'sam',d:6,j:'Samedi',t:'Épaules / Full body',m:'50 min',x:[['Développé Militaire (Barre)','4 x 6-10','90-120 s'],['Élévation Latérale (Haltère)','4 x 8-15','45-60 s'],['Développé Couché (Barre)','3 x 10 (léger)','90 s'],['Rowing Haltère','3 x 12 (léger)','60-90 s'],['Curl Biceps (Barre)','3 x 10','60 s'],['Curl Marteau (Haltère)','3 x 8-15','60 s']]},
  {k:'vac',d:-1,j:'Vacances',t:'Maintien · 3 séances courtes',m:'25-30 min',x:[['Pompes','4 séries','60 s'],['Squats poids du corps','4 x 20','60 s'],['Fentes','3 x 15 / jambe','45-60 s'],['Gainage','3 x 45 s','45 s'],['Abdos','3 séries','45 s']]})}catch(e){}
 /* import vers « Mes séances » : nom Hevy exact d'abord, sinon l'ancienne table */
 try{const hs0=hSlotRe;hSlotRe=function(name){const n=hnorm(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const ex=new RegExp('^'+n+'$');const old=hs0(name);return {test:t=>ex.test(t)||(old?old.test(t):false)}}}catch(e){}
@@ -5971,24 +5971,32 @@ function stat(sets,bw){
   const e1=bw?0:Math.max(...sets.map(x=>x[0]*(1+x[1]/30)));
   return {W:W,atW:atW,sumW:atW.reduce((a,b)=>a+b,0),tot:sets.reduce((a,x)=>a+x[1],0),vol:sets.reduce((a,x)=>a+x[0]*x[1],0),e1:e1,best:Math.max(...sets.map(x=>x[1]))};
 }
-function analyse(name){
-  const c=exCfg(name),H=exHist(name);if(!H.length)return null;
+/* +1 rep sur 2 séries au plus : les plus faibles d'abord (v366) */
+function bump(rs,hi){const o=rs.slice();const ix=rs.map((r,i)=>i).filter(i=>rs[i]<hi).sort((a,b)=>rs[a]-rs[b]||a-b).slice(0,2);ix.forEach(i=>o[i]++);return {r:o,n:ix.length}}
+/* v366 : chaque séance est comparée à la même séance (mardi avec mardi, samedi avec samedi).
+   title donné = fiche limitée à cette séance ; sans title = tout l'historique */
+function analyse(name,title){
+  const c=exCfg(name);let H=exHist(name);if(!H.length)return null;
   if(!c.bw&&H.every(h=>h.sets.every(x=>!x[0]))){c.bw=true;c.inc=0;if(!(HVX[name]&&HVX[name].hi))c.hi=Math.max(c.hi,20)}
   H.forEach(h=>h.s=stat(h.sets,c.bw));
   /* progrès : charge plus lourde qu'avant, ou plus de reps à la même charge */
-  let maxW=-1,bestAt={},lastUp=0,bestE1=0,bestE1d='',rec=null;
+  let maxAll=-1;const T={};let bestE1=0,bestE1d='',rec=null;
   H.forEach((h,i)=>{
-    const s=h.s;let up=false;
-    if(c.bw){const pb=bestAt[0]||0;if(s.tot>pb){up=i>0;bestAt[0]=s.tot}}
+    const s=h.s,tk=hnorm(h.t),fst=!T[tk],q=T[tk]||(T[tk]={W:-1,at:{}});let up=false;
+    if(c.bw){const pb=q.at[0]||0;if(s.tot>pb){up=!fst;q.at[0]=s.tot}}
     else{
-      if(s.W>maxW){up=i>0;maxW=s.W;bestAt[s.W]=s.sumW}
-      else if(s.W===maxW&&s.sumW>(bestAt[s.W]||0)){up=true;bestAt[s.W]=s.sumW}
+      if(s.W>q.W){up=fst?(i>0&&s.W>maxAll):true;q.W=s.W;q.at[s.W]=s.sumW}
+      else if(s.W===q.W&&s.sumW>(q.at[s.W]||0)){up=true;q.at[s.W]=s.sumW}
+      maxAll=Math.max(maxAll,s.W);
       if(s.e1>bestE1+0.01){bestE1=s.e1;bestE1d=h.d}
       const top=h.sets.reduce((a,x)=>(!a||x[0]>a[0]||(x[0]===a[0]&&x[1]>a[1]))?x:a,null);
       if(!rec||top[0]>rec.w||(top[0]===rec.w&&top[1]>rec.r))rec={w:top[0],r:top[1],d:h.d};
     }
-    h.up=up;if(up||i===0)lastUp=i;
+    h.up=up;
   });
+  const nAll=H.length;let same=false;
+  if(title){const F=H.filter(h=>hnorm(h.t)===hnorm(title));if(F.length){H=F;same=true}}
+  let lastUp=0;H.forEach((h,i)=>{if(h.up)lastUp=i});
   const L=H[H.length-1],P=H.length>1?H[H.length-2]:null,s=L.s;
   const stag=H.length-1-lastUp;
   /* objectif de la prochaine séance */
@@ -5997,12 +6005,12 @@ function analyse(name){
   if(c.bw){
     const rs=L.sets.map(x=>x[1]);
     if(Math.min(...rs)>=c.hi){cls='up';v='🔼 Passe à une version plus dure';tg='pieds surélevés, tempo lent ou lesté';}
-    else{v='➕ Vise +1 rep par série';tg=rs.map(r=>Math.min(c.hi,r+1)).join('-')+' reps';}
+    else{const b=bump(rs,c.hi);v='➕ +1 rep sur '+b.n+' série'+(b.n>1?'s':'');tg=b.r.join('-')+' reps';}
   }else{
     const all=s.atW.length===N,mn=Math.min(...s.atW);
     if(all&&mn>=c.hi){cls='up';const nw=s.W+(c.inc||2);v='🔼 Monte la charge';tg=n1(nw)+' kg × '+c.lo+' à '+c.hi+' reps';nt='Tu as fait '+c.hi+'+ reps sur toutes les séries à '+n1(s.W)+' kg.'}
-    else if(!all){v='➕ Toutes les séries à '+n1(s.W)+' kg';tg=L.sets.map(x=>x[0]===s.W?Math.min(c.hi,x[1]+(x[1]<c.hi?1:0)):Math.max(c.lo,x[1]-1)).map(r=>n1(s.W)+'×'+r).join(' · ');nt='Ta dernière série était plus légère : garde '+n1(s.W)+' kg partout, quitte à perdre 1-2 reps.'}
-    else{v='➕ Même charge, +1 rep';tg=n1(s.W)+' kg × '+s.atW.map(r=>Math.min(c.hi,r+1)).join('-');}
+    else if(!all){v='➕ Toutes les séries à '+n1(s.W)+' kg';tg=L.sets.map(x=>x[0]===s.W?x[1]:Math.min(mn,Math.max(c.lo,x[1]-1))).map(r=>n1(s.W)+'×'+r).join(' · ');nt='Ta dernière série était plus légère : garde '+n1(s.W)+' kg partout, quitte à perdre 1-2 reps.'}
+    else{const b=bump(s.atW,c.hi);v='➕ Même charge, +1 rep sur '+b.n+' série'+(b.n>1?'s':'');tg=n1(s.W)+' kg × '+b.r.join('-');}
     if(!all||cls!=='up'){
       if(s.atW[0]<c.lo){
         if(P&&P.s.W<s.W){nt='Normal après une montée de charge : garde '+n1(s.W)+' kg et remonte les reps.';}
@@ -6014,8 +6022,8 @@ function analyse(name){
   /* tendance 1RM estimé sur ~4 semaines */
   let tr=null;
   if(!c.bw&&H.length>=2){const ref=H.filter(h=>dDiff(h.d,L.d)>=21);const r0=ref.length?ref[ref.length-1]:H[0];if(r0!==L)tr={from:r0.s.e1,to:s.e1,d:r0.d}}
-  const newRec=!c.bw&&rec&&rec.d===L.d&&H.length>1;
-  return {n:name,c:c,H:H,L:L,P:P,s:s,stag:stag,v:v,tg:tg,nt:nt,cls:cls,rec:rec,bestE1:bestE1,bestE1d:bestE1d,tr:tr,newRec:newRec,g:exGrp(name)};
+  const newRec=!c.bw&&rec&&rec.d===L.d&&nAll>1;
+  return {n:name,same:same,c:c,H:H,L:L,P:P,s:s,stag:stag,v:v,tg:tg,nt:nt,cls:cls,rec:rec,bestE1:bestE1,bestE1d:bestE1d,tr:tr,newRec:newRec,g:exGrp(name)};
 }
 function allEx(){const m={};HV.forEach(s=>s.e.forEach(e=>{m[e[0]]=Math.max(m[e[0]]||0,s.k)}));return Object.keys(m).sort((a,b)=>m[b]-m[a])}
 
@@ -6025,7 +6033,7 @@ const setsTxt=sets=>{const w=sets.map(x=>x[0]);if(w.every(v=>v===w[0]))return (w
 function cardEx(a,open){
   const c=a.c;
   let h='<div class="hv-ex hv-'+a.cls+'"><button type="button" class="hv-exh" data-hvx="'+esc(a.n)+'"><span class="hv-exn"><b>'+esc(a.n)+'</b><small>'+(c.bw?'poids du corps · ':'')+c.lo+'-'+c.hi+' reps · dernière : '+dfr(a.L.d)+'</small></span>'+(a.newRec?'<span class="hv-tag hv-tr">🏆 record</span>':'')+'<span class="hv-chev">'+(open?'▴':'▾')+'</span></button>';
-  h+='<div class="hv-last">Dernière séance : <b>'+setsTxt(a.L.sets)+'</b></div>';
+  h+='<div class="hv-last">'+(a.same?'Dernière séance « '+esc(a.L.t)+' »':'Dernière séance ('+esc(a.L.t)+')')+' : <b>'+setsTxt(a.L.sets)+'</b></div>';
   h+='<div class="hv-goal"><b>'+a.v+'</b>'+(a.tg?'<span>'+a.tg+'</span>':'')+(a.nt?'<small>'+a.nt+'</small>':'')+'</div>';
   if(open){
     const pts=a.H.map(h=>a.c.bw?h.s.tot:h.s.e1);
@@ -6079,7 +6087,7 @@ function renderPrg(){
   const names=pl?pl.x.map(e=>e[0]):ref?ref.e.map(e=>e[0]):[];
   h+='<p class="note" style="margin:0 0 8px">'+(pl?esc(pl.t)+' · '+pl.m+'. ':'')+(ref?'Dernière fois : '+dfr(ref.d)+(ref.dur?' ('+ref.dur+' min)':'')+'.':'Pas encore de séance « '+esc(state.hvt)+' » dans Hevy : donne-lui ce nom dans Hevy pour qu\'elle soit reconnue.')+'</p>';
   h+=names.map((n,i)=>{const k=Object.keys(A).find(x=>hnorm(x)===hnorm(n));const pe=pl&&pl.x[i];
-    if(k){const a=A[k];return cardEx(a,state.hvx===k).replace('<div class="hv-last">',pe?'<div class="hv-plan">Prévu : '+pe[1]+' · récup '+pe[2]+'</div><div class="hv-last">':'<div class="hv-last">')}
+    if(k){const a=analyse(k,state.hvt)||A[k];return cardEx(a,state.hvx===k).replace('<div class="hv-last">',pe?'<div class="hv-plan">Prévu : '+pe[1]+' · récup '+pe[2]+'</div><div class="hv-last">':'<div class="hv-last">')}
     return '<div class="hv-ex"><div class="hv-exn"><b>'+esc(n)+'</b>'+(pe?'<small>Prévu : '+pe[1]+' · récup '+pe[2]+'</small>':'')+'</div><div class="hv-goal"><b>🆕 Première séance</b><small>Commence léger, garde 2-3 reps en réserve et note tout dans Hevy : l\'appli calculera la suite.</small></div></div>'}).join('');
   /* volume par muscle */
   const G={};GRP.forEach(g=>G[g[0]]={w:0,m:0});
@@ -6102,7 +6110,7 @@ function renderPrg(){
   GRP.map(g=>g[0]).concat(['Autre']).forEach(g=>{if(!byG[g])return;h+='<p class="hv-gt">'+g+'</p><div class="hv-cl">'+byG[g].map(a=>{
     const k='all:'+a.n;if(state.hvx===k)return cardEx(a,true).replace(/data-hvx="/g,'data-hvx="all:');
     return '<button type="button" class="hv-li hv-'+a.cls+'" data-hvx="'+esc(k)+'"><span class="hv-lin"><b>'+esc(a.n)+(a.newRec?' 🏆':'')+'</b><small>'+setsTxt(a.L.sets)+' · '+dfr(a.L.d)+'</small></span><span class="hv-lig">'+ico[a.cls]+' '+(a.cls==='warn'&&a.stag>=3?a.stag+' séances bloqué':((a.tg||'').indexOf(' · ')>=0?n1(a.s.W)+' kg partout':(a.tg||'').replace(/ à \d+ reps$/,'')))+'</span></button>'}).join('')+'</div>'});
-  h+='<p class="note" style="margin:14px 0 0">Force estimée = charge × (1 + reps / 30). Un ↑ dans l\'historique = plus lourd, ou plus de reps à la même charge qu\'avant.</p>';
+  h+='<p class="note" style="margin:14px 0 0">Force estimée = charge × (1 + reps / 30). Un ↑ dans l\'historique = plus lourd, ou plus de reps à la même charge que la même séance d\'avant.</p>';
   $('prog').innerHTML=h;
 }
 const tabs=()=>'<div class="seg2 hv-tabs"><button type="button" data-pgt="prg" class="'+((state.pgt||'prg')==='prg'?'on':'')+'">📈 Progression</button><button type="button" data-pgt="ses" class="'+(state.pgt==='ses'?'on':'')+'">🏋️ Mes séances</button></div>';
