@@ -1447,7 +1447,7 @@ R.forEach(r=>{const d=STX[r.n];if(d){r.st=d.st;r.tip=d.tip}});
 const PROF={h:{p:170,l:45,pal:[{k:1800,g:179},{k:1900,g:204},{k:2000,g:229},{k:2100,g:254},{k:2200,g:279},{k:2300,g:304},{k:2400,g:329}]},f:{p:120,l:45,pal:[{k:1400,g:129},{k:1500,g:154},{k:1600,g:179},{k:1700,g:204},{k:1800,g:229},{k:1900,g:254},{k:2000,g:279}]}};
 let SEX=(()=>{try{return JSON.parse(localStorage.getItem('cp-sexe')||'"h"')==='f'?'f':'h'}catch(e){return 'h'}})();
 const PALIERS=PROF[SEX].pal.map(x=>Object.assign({},x));
-const PAL_START=[['2026-11-16',0],['2026-11-23',1],['2026-11-30',2],['2026-12-07',3],['2026-12-14',4],['2026-12-21',5],['2026-12-28',6]];
+const PAL_START=[['2026-11-16',0],['2026-11-23',1],['2026-11-30',2],['2026-12-07',3],['2026-12-14',4],['2026-12-21',5],['2027-01-11',6]];
 let PALAUTO=true;
 const PROF0=JSON.parse(JSON.stringify(PROF));
 let PU=(()=>{try{return JSON.parse(localStorage.getItem('cp-pu')||'null')}catch(e){return null}})();
@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=367;
+const APPV=368;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -3480,7 +3480,7 @@ function renderRecap(){
     else if(S.rate<=0.25)V.push('Ton poids est stable : tu es proche de ton maintien.');
     else{V.push('Ton poids monte de '+N1(S.rate)+' kg par semaine : ne monte pas le palier tout de suite.');warn=true}
     const old=WK.filter(w=>w.st.st!==null);
-    if(old.length>=3&&old[0].st.st>0&&old[old.length-1].st.st<old[0].st.st*0.85)V.push('Tes pas baissent ('+fmtN(Math.round(old[0].st.st))+' → '+fmtN(Math.round(old[old.length-1].st.st))+' par jour) : normal sans foot, ton estimation de dépense en tient compte.');
+    if(old.length>=3&&old[0].st.st>0&&old[old.length-1].st.st<old[0].st.st*0.85)V.push('Tu marches moins qu\'au début du suivi ('+fmtN(Math.round(old[0].st.st))+' pas par jour la semaine du '+fdate(old[0].all[0]).slice(0,5)+', '+fmtN(Math.round(old[old.length-1].st.st))+' en ce moment) : normal sans foot, ton estimation de dépense en tient compte.');
     const fw=WK.slice().reverse().find(w=>!w.cur&&w.st.l!==null);
     if(fw&&fw.st.l>targets(fw.all[0]).l+3){V.push('Tes lipides sont un peu hauts ('+Math.round(fw.st.l)+' g pour '+targets(fw.all[0]).l+' g max).');warn=true}
     h+='<div class="al '+(warn?'al-warn':'al-info')+'" style="margin:0 0 12px"><b>En clair :</b> '+V.join(' ')+'</div>'}
@@ -3491,7 +3491,7 @@ function renderRecap(){
       ['Moyenne de poids sur 7 jours',N1(S.a7)+' kg'],
       S.rate!==null?['Tendance '+dot(S.rate>=-0.6&&S.rate<=0.3),ar(Math.round(S.rate*10)/10,1)+' kg / semaine']:['Tendance','pas assez de pesées'],
       S.t?['Tour de taille '+(dt!==null?dot(dt<=0):''),N1(S.t)+' cm'+(dt!==null?' ('+ar(dt,1)+' cm vs semaine d\'avant)':'')]:null,
-      cw!==null?['Pas par jour',fmtN(Math.round(lw.st))+' ('+ar(Math.round(cw),0)+' vs semaine d\'avant)']:null,
+      cw!==null?['Pas par jour',fmtN(Math.round(lw.st))+' cette semaine<br><small>'+fmtN(Math.round(pwk.st))+' la semaine dernière</small>']:null,
       ['Palier actuel',fmtN(T.k)+' kcal'+(nx&&PALIERS[nx[1]]?' · '+fmtN(PALIERS[nx[1]].k)+' le '+fdate(nx[0]).slice(0,5):' · dernier palier')],
       td<'2027-01-11'?['Prochaine décision','lundi 11 janv. (dans '+dleft('2027-01-11')+' j)']:null])+nt('<i class="rcd rcb"></i> bien · <i class="rcd rco"></i> à surveiller. Tendance et taille avec « ↓ » : tu perds du poids et du ventre.'))}
   /* 2. alimentation par semaine */
@@ -3512,12 +3512,12 @@ function renderRecap(){
     h+=card('Dernière pesée','du '+fdate(L.d).slice(0,5),kv([['Poids du matin',N1(L.w)+' kg'],L.b?['Graisse',N1(L.b)+' %']:null,L.m?['Muscle',N1(L.m)+' kg']:null,L.wa?['Eau',N1(L.wa)+' %']:null,A.real?['Dépense réelle estimée',fmtN(Math.round(A.real))+' kcal / jour']:null,(A.bal!==null&&A.bal!==undefined&&A.real)?['Écart palier / dépense',sg(A.bal,0)+' kcal / jour']:null])+nt('Graisse, muscle et eau varient d\'un jour à l\'autre : regarde la tendance sur 3 à 4 semaines, pas une pesée.'))}
   /* 5. paliers */
   const pr=PAL_START.map(([d,k],i)=>{const p=PALIERS[k];if(!p)return '';return '<tr'+(i===cur?' class="wka"':'')+'><th>'+fdate(d).slice(0,5)+'</th><td>'+fmtN(p.k)+' kcal</td><td>'+Math.round(p.g)+' g</td><td>'+(i===cur?'en cours':i<cur?'fait':'')+'</td></tr>'}).join('');
-  h+=card('Plan des paliers','+100 kcal par semaine','<table class="wkt"><thead><tr><th>Dès le</th><th>kcal</th><th>Gluc.</th><th></th></tr></thead><tbody>'+pr+'</tbody></table>'+nt('Après le dernier palier, tu restes dessus jusqu\'à ta décision.'));
+  h+=card('Plan des paliers','2300 → 10/01','<table class="wkt"><thead><tr><th>Dès le</th><th>kcal</th><th>Gluc.</th><th></th></tr></thead><tbody>'+pr+'</tbody></table>'+nt('Tu restes à 2300 pendant les fêtes. Le 11 janvier, le passage à 2400 dépend de ta moyenne de poids.'));
   /* 6. décision */
   if(td<'2027-01-12'){
-    h+=card('Décision du 11 janvier','après 2 semaines à 2400',
-     '<table class="wkt wkk"><tbody><tr><th>Moyenne en baisse de plus de 0,2 kg / semaine</th><td>passer à 2500</td></tr><tr><th>Poids stable</th><td>2400 = maintien</td></tr><tr><th>Poids en hausse</th><td>rester ou baisser</td></tr></tbody></table>'
-     +nt('<b>Chaque dimanche :</b> moyenne de poids · tour de taille · charges Hevy.'))}
+    h+=card('Décision du 11 janvier','3 sem. à 2300',
+     '<table class="wkt wkk"><tbody><tr><th>Baisse de plus de 0,2 kg</th><td>passer à 2400</td></tr><tr><th>Stable (à 0,2 kg près)</th><td>2300 = maintien, 2400 pour la petite prise</td></tr><tr><th>Hausse de plus de 0,2 kg</th><td>rester à 2300 une semaine de plus</td></tr></tbody></table>'
+     +nt('Compare ta moyenne du matin du 4 au 10 janvier avec celle du 28 décembre au 3 janvier.')+nt('<b>Chaque dimanche :</b> moyenne de poids · tour de taille · charges Hevy.'))}
   root.innerHTML=h}
 
 /* ===== v283 : semaine après semaine (Historique) ===== */
