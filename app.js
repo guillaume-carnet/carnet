@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=371;
+const APPV=372;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -3803,6 +3803,9 @@ const xV=(x,a)=>x.vs?(a&&x.vs[a-1]?Object.assign({},x,x.vs[a-1]):x):x.alt&&a?Obj
 const xBtn=(on,l,at)=>'<button type="button" '+at+' aria-pressed="'+on+'" style="flex:1;min-height:44px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:'+(on?'var(--accent)':'var(--surface)')+';color:'+(on?'var(--on-accent,#fff)':'var(--fg)')+';font:inherit;font-size:13px;font-weight:700">'+l+'</button>';
 X('Chips','chi',25,'poignées',2,'1 poignée ≈ 25 g');
 X("Canapés d'apéritif",'can',15,'canapés',4,'1 canapé ≈ 15 g');
+/* v372 : verrines d'apéritif, très petites portions */
+X('Verrine avocat crevette',[132,9.2,1.2,9.3,4],20,'verrines',1,'1 mini verrine ≈ 20 g, sans mayo ni crème');
+X('Verrine potimarron, parmesan, viande séchée',[80,7.6,4.8,2.9,1.6],25,'verrines',1,'1 mini verrine ≈ 25 g, sans crème');
 X('Cacahuètes','cah',30,'petites poignées',1,'1 petite poignée ≈ 30 g');
 X('Foie gras','fog',50,'tranches',1,'1 tranche de 1 cm ≈ 50 g, 0,5 pour une petite');
 X('Toasts ou pain (foie gras)','pai',20,'toasts',2,'1 toast ≈ 20 g');
@@ -3855,7 +3858,7 @@ X('Plat avec accompagnement','plt',450,'plats',1,'1 plat ≈ 450 g');
 X('Dessert au restaurant','des',130,'desserts',1,'1 dessert ≈ 130 g');
 const xId=n=>XI.findIndex(x=>x.n===n);
 const XEV={
- noel:{t:'Noël',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Foie gras','Toasts ou pain (foie gras)','Confiture de figue','Saumon fumé','Blinis','Crème (blinis)','Huîtres','Gratin de fruits de mer','Dinde rôtie','Marrons','Gratin dauphinois','Haricots verts','Sauce','Fromages (plateau)','Pain (fromages)','Bûche de Noël','Chocolats','Champagne','Vin','Bière']},
+ noel:{t:'Noël',l:['Chips',"Canapés d'apéritif",'Verrine avocat crevette','Verrine potimarron, parmesan, viande séchée','Cacahuètes','Foie gras','Toasts ou pain (foie gras)','Confiture de figue','Saumon fumé','Blinis','Crème (blinis)','Huîtres','Gratin de fruits de mer','Dinde rôtie','Marrons','Gratin dauphinois','Haricots verts','Sauce','Fromages (plateau)','Pain (fromages)','Bûche de Noël','Chocolats','Champagne','Vin','Bière']},
  nvan:{t:'Nouvel An',l:['Chips',"Canapés d'apéritif",'Cacahuètes','Menu : entrée du gourmet','Menu : soufflé de poisson, sauce crustacés','Menu : sorbet pomme Calvados','Menu : chapon farci, risotto, carottes','Menu : fromage blanc à la crème','Menu : chou craquelin à la praline',"Menu : soupe à l'oignon et pain",'Chocolats','Champagne','Vin']},
  raclette:{t:'Raclette',l:['Fromage à raclette','Fromage de chèvre à faire fondre','Pommes de terre','Viande des Grisons','Jambon blanc','Blanc de poulet (tranches fines)','Rosette, coppa, lard','Chorizo','Bacon fumé Carrefour','Salade et cornichons','Vin','Bière']},
  fondue:{t:'Fondue',l:['Fromage de la fondue','Cubes de pain (fondue)','Pommes de terre','Viande des Grisons','Jambon blanc','Salade et cornichons','Vin']},
@@ -3863,7 +3866,7 @@ const XEV={
  resto:{t:'Restaurant',l:['Pizza','Burger','Frites','Pâtes (carbonara, bolognaise…)','Kebab','Plat avec accompagnement','Dessert au restaurant','Vin','Bière','Soda']}};
 state.xe='noel';state.xs={};state.xa={};
 const xCur=i=>xV(XI[i],state.xa[i]===undefined?(XI[i].vs?0:1):state.xa[i]);
-const XSG={tranches:'tranche',poignées:'poignée',canapés:'canapé',petites:'petite',grosses:'grosse',toasts:'toast',cuillères:'cuillère',blinis:'blini',huîtres:'huître',louches:'louche',marrons:'marron',morceaux:'morceau',parts:'part',carrés:'carré',coupes:'coupe',verres:'verre',demis:'demi',canettes:'canette',portions:'portion',pommes:'pomme',cubes:'cube',assiettes:'assiette',burgers:'burger',kebabs:'kebab',plats:'plat',desserts:'dessert'};
+const XSG={tranches:'tranche',poignées:'poignée',canapés:'canapé',petites:'petite',grosses:'grosse',toasts:'toast',cuillères:'cuillère',blinis:'blini',huîtres:'huître',verrines:'verrine',louches:'louche',marrons:'marron',morceaux:'morceau',parts:'part',carrés:'carré',coupes:'coupe',verres:'verre',demis:'demi',canettes:'canette',portions:'portion',pommes:'pomme',cubes:'cube',assiettes:'assiette',burgers:'burger',kebabs:'kebab',plats:'plat',desserts:'dessert'};
 const xu=(x,n)=>{if(n>=2)return x.u;const w=x.u.split(' ');w[0]=XSG[w[0]]||w[0];if((w[0]==='petite'||w[0]==='grosse')&&w[1])w[1]=XSG[w[1]]||w[1];return w.join(' ')};
 const xTot=(x,c)=>{const g=x.pc*c;return x.f.map((v,i)=>{const t=v*g/100;return i===0?Math.round(t):Math.round(t*10)/10})};
 function flComposer2(ctx,bk){
