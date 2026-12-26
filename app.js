@@ -3101,7 +3101,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=370;
+const APPV=371;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -3796,7 +3796,10 @@ const XI=[];
 function X(n,f,pc,u,d,r,alt){XI.push({n,f:typeof f==='string'?FLC[f]:f,pc,u,d,r,alt})}
 /* v370 : choix de l'ustensile (louche ou grosse cuillère). xa=1 : grosse cuillère ; sans xa : louche, comme avant */
 const XCUI={pc:75,u:'grosses cuillères',d:3,r:'1 grosse cuillère de service ≈ 75 g'};
-const xV=(x,a)=>x.alt&&a?Object.assign({},x,x.alt):x;
+/* v371 : huîtres nature ou gratinées. Par huître : 10 g de chair + 5 g de fromage + 1 g de panure. xa = numéro de la version (sans xa : nature) */
+const XHUI=[{l:'Saint-Marcellin',t:'Huîtres gratinées au Saint-Marcellin',f:[252,18.2,11.7,14.65,.4],r:'1 huître + 5 g de Saint-Marcellin + 1 g de panure'},{l:'Bleu',t:'Huîtres gratinées au bleu',f:[279.5,20.2,11.45,16.9,.4],r:'1 huître + 5 g de bleu + 1 g de panure'}];
+const xVs=(x,a,at)=>'<div style="display:flex;gap:8px;flex:1 0 100%">'+['Nature'].concat(x.vs.map(v=>v.l)).map((l,j)=>xBtn((a||0)===j,l,at(j))).join('')+'</div>';
+const xV=(x,a)=>x.vs?(a&&x.vs[a-1]?Object.assign({},x,x.vs[a-1]):x):x.alt&&a?Object.assign({},x,x.alt):x;
 const xBtn=(on,l,at)=>'<button type="button" '+at+' aria-pressed="'+on+'" style="flex:1;min-height:44px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:'+(on?'var(--accent)':'var(--surface)')+';color:'+(on?'var(--on-accent,#fff)':'var(--fg)')+';font:inherit;font-size:13px;font-weight:700">'+l+'</button>';
 X('Chips','chi',25,'poignées',2,'1 poignée ≈ 25 g');
 X("Canapés d'apéritif",'can',15,'canapés',4,'1 canapé ≈ 15 g');
@@ -3808,6 +3811,7 @@ X('Saumon fumé','smk',40,'tranches',2,'1 tranche ≈ 40 g');
 X('Blinis','bli',20,'blinis',3,'1 blini ≈ 20 g');
 X('Crème (blinis)',[300,2.3,3,31,0],15,'cuillères à soupe',1,'1 cuillère à soupe ≈ 15 g de crème entière');
 X('Huîtres','hui',10,'huîtres',6,'1 huître ≈ 10 g de chair');
+XI[XI.length-1].vs=XHUI;
 X('Gratin de fruits de mer','gfm',150,'louches',2,'1 louche ≈ 150 g',XCUI);
 X('Dinde rôtie','din',75,'tranches',2,'1 tranche ≈ 75 g');
 X('Marrons','mar',10,'marrons',7,'1 marron ≈ 10 g');
@@ -3858,7 +3862,7 @@ const XEV={
  tarti:{t:'Tartiflette',l:['Tartiflette','Salade et cornichons','Vin']},
  resto:{t:'Restaurant',l:['Pizza','Burger','Frites','Pâtes (carbonara, bolognaise…)','Kebab','Plat avec accompagnement','Dessert au restaurant','Vin','Bière','Soda']}};
 state.xe='noel';state.xs={};state.xa={};
-const xCur=i=>xV(XI[i],state.xa[i]===undefined?1:state.xa[i]);
+const xCur=i=>xV(XI[i],state.xa[i]===undefined?(XI[i].vs?0:1):state.xa[i]);
 const XSG={tranches:'tranche',poignées:'poignée',canapés:'canapé',petites:'petite',grosses:'grosse',toasts:'toast',cuillères:'cuillère',blinis:'blini',huîtres:'huître',louches:'louche',marrons:'marron',morceaux:'morceau',parts:'part',carrés:'carré',coupes:'coupe',verres:'verre',demis:'demi',canettes:'canette',portions:'portion',pommes:'pomme',cubes:'cube',assiettes:'assiette',burgers:'burger',kebabs:'kebab',plats:'plat',desserts:'dessert'};
 const xu=(x,n)=>{if(n>=2)return x.u;const w=x.u.split(' ');w[0]=XSG[w[0]]||w[0];if((w[0]==='petite'||w[0]==='grosse')&&w[1])w[1]=XSG[w[1]]||w[1];return w.join(' ')};
 const xTot=(x,c)=>{const g=x.pc*c;return x.f.map((v,i)=>{const t=v*g/100;return i===0?Math.round(t):Math.round(t*10)/10})};
@@ -3868,7 +3872,7 @@ function flComposer2(ctx,bk){
   let h='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div style="font-weight:700;margin-bottom:6px">Quel repas ?</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+Object.keys(XEV).map(k=>'<button type="button" data-xev="'+k+'" data-fctx="'+ctx+'" aria-pressed="'+(state.xe===k)+'" style="flex:1 0 30%;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:'+(state.xe===k?'var(--accent)':'var(--surface)')+';color:'+(state.xe===k?'var(--on-accent,#fff)':'var(--fg)')+';font:inherit;font-weight:700">'+XEV[k].t+'</button>').join('')+'</div><p class="note" style="margin:0 0 6px">Coche ce que tu manges et tape le nombre. Le calcul se fait tout seul.</p>';
   ids.forEach(i=>{const x=xCur(i),c=state.xs[i],on=c!==undefined,cc=on?c:x.d,t=xTot(x,cc);
     if(on){cnt++;for(let j=0;j<5;j++)tot[j]+=t[j]}
-    h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-xk="'+i+'" data-fctx="'+ctx+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere">'+esc(x.n)+'<br><small style="color:var(--muted)">'+(on?fmtN(t[0])+' kcal · ':'')+esc(x.r)+'</small></span>'+(on?'<span style="display:flex;align-items:center;gap:4px;flex:none;max-width:46%"><input type="text" inputmode="decimal" data-xn="'+i+'" data-fctx="'+ctx+'" value="'+nf(c)+'" style="width:54px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:center"><small style="line-height:1.15">'+esc(xu(x,c))+'</small></span>':'')+'</div>'+(on&&x.alt?'<div style="display:flex;gap:8px;padding:0 0 9px 30px">'+xBtn(x.pc!==75,'Louche','data-xu="'+i+':0" data-fctx="'+ctx+'"')+xBtn(x.pc===75,'Grosse cuillère','data-xu="'+i+':1" data-fctx="'+ctx+'"')+'</div>':'')});
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)"><input type="checkbox" data-xk="'+i+'" data-fctx="'+ctx+'"'+(on?' checked':'')+' style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere">'+esc(x.t||x.n)+'<br><small style="color:var(--muted)">'+(on?fmtN(t[0])+' kcal · ':'')+esc(x.r)+'</small></span>'+(on?'<span style="display:flex;align-items:center;gap:4px;flex:none;max-width:46%"><input type="text" inputmode="decimal" data-xn="'+i+'" data-fctx="'+ctx+'" value="'+nf(c)+'" style="width:54px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:center"><small style="line-height:1.15">'+esc(xu(x,c))+'</small></span>':'')+'</div>'+(on&&x.alt?'<div style="display:flex;gap:8px;padding:0 0 9px 30px">'+xBtn(x.pc!==75,'Louche','data-xu="'+i+':0" data-fctx="'+ctx+'"')+xBtn(x.pc===75,'Grosse cuillère','data-xu="'+i+':1" data-fctx="'+ctx+'"')+'</div>':'')+(on&&x.vs?'<div style="padding:0 0 9px 30px">'+xVs(x,state.xa[i],j=>'data-xu="'+i+':'+j+'" data-fctx="'+ctx+'"')+'</div>':'')});
   const tk=Math.round(tot[0]);
   h+='<div class="wkr" style="--bc:var(--accent);margin-top:10px"><div class="wkh"><span class="wkl">Mon repas ('+cnt+' élément'+(cnt>1?'s':'')+')</span><span class="wkv">'+fmtN(tk)+' <small>kcal</small></span></div><div class="wkf" style="margin-top:6px"><span class="wkd">P '+num(tot[1],0)+' g · G '+num(tot[2],0)+' g · L '+num(tot[3],0)+' g · F '+num(tot[4],0)+' g · '+(cnt?(tk<=bk?'rentre dans le budget':fmtN(tk-Math.max(bk,0))+' kcal au-dessus du budget'):'coche pour calculer')+'</span></div></div>';
   h+='<button type="button" data-xadd="1" data-fctx="'+ctx+'"'+(cnt?'':' disabled')+' style="width:100%;margin-top:8px;padding:12px;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;opacity:'+(cnt?1:.4)+'">Ajouter à ma journée</button></div>';
@@ -3885,7 +3889,7 @@ function flComposer2(ctx,bk){
     if(b.dataset.xu){const [i,a]=b.dataset.xu.split(':').map(Number);state.xa[i]=a;redo(c);return}
     if(b.dataset.xev){state.xe=b.dataset.xev;state.xs={};redo(c);return}
     const ids=Object.keys(state.xs).filter(k=>state.xs[k]>0);if(!ids.length)return;
-    ids.forEach(k=>{const x=xCur(+k),n=state.xs[k],t=xTot(x,n),en={x:x.n+' : '+String(n).replace('.',',')+' '+xu(x,n),k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1,xn:x.n,xc:n};if(x.alt&&x.pc===75)en.xa=1;
+    ids.forEach(k=>{const x=xCur(+k),n=state.xs[k],t=xTot(x,n),en={x:(x.t||x.n)+' : '+String(n).replace('.',',')+' '+xu(x,n),k:t[0],p:t[1],g:t[2],l:t[3],f:t[4],q:1,fl:1,xn:x.n,xc:n};if(x.alt&&x.pc===75)en.xa=1;if(x.vs&&state.xa[k])en.xa=state.xa[k];
       if(c==='w'){en.sl=state.fsl;WEEK[state.wd].push(en)}else DAY[state.fsl].push(en)});
     if(c==='w')saveWeek();else saveDay();
     const n=ids.length;state.xs={};redo(c);if(window.toast)toast('✓ '+n+' élément'+(n>1?'s':'')+' ajouté'+(n>1?'s':''))});
@@ -3893,14 +3897,14 @@ function flComposer2(ctx,bk){
 /* v303 : changer le nombre directement sur la ligne ajoutée */
 function xGet(e){if(!e||!e.fl)return null;let n=e.xn,c=e.xc;if(n===undefined){const m=/^(.+?) : ([\d.,]+) /.exec(String(e.x||''));if(!m)return null;n=m[1];c=parseFloat(m[2].replace(',','.'))}const i=xId(n);if(i<0||!isFinite(c))return null;return{x:xV(XI[i],e.xa),c}}
 function xCtl(ctx,a,b,e){const g=xGet(e);if(!g)return '';const st=g.x.pc>=100?0.5:1,k=ctx+'|'+a+'|'+b;
-  return '<div class="xq" style="display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">Nombre :</span><button type="button" data-xqm="'+k+'" aria-label="Moins" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">−</button><input type="text" inputmode="decimal" data-xqi="'+k+'" value="'+String(g.c).replace('.',',')+'" style="width:64px;height:44px;font:inherit;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><button type="button" data-xqp="'+k+'" aria-label="Plus" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">+</button><span style="font-size:13px">'+esc(xu(g.x,g.c))+'</span>'+(g.x.alt?'<div style="display:flex;gap:8px;flex:1 0 100%">'+xBtn(!e.xa,'Louche','data-xqu="'+k+'|0"')+xBtn(!!e.xa,'Grosse cuillère','data-xqu="'+k+'|1"')+'</div>':'')+'</div>'}
+  return '<div class="xq" style="display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">Nombre :</span><button type="button" data-xqm="'+k+'" aria-label="Moins" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">−</button><input type="text" inputmode="decimal" data-xqi="'+k+'" value="'+String(g.c).replace('.',',')+'" style="width:64px;height:44px;font:inherit;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><button type="button" data-xqp="'+k+'" aria-label="Plus" style="width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:20px">+</button><span style="font-size:13px">'+esc(xu(g.x,g.c))+'</span>'+(g.x.alt?'<div style="display:flex;gap:8px;flex:1 0 100%">'+xBtn(!e.xa,'Louche','data-xqu="'+k+'|0"')+xBtn(!!e.xa,'Grosse cuillère','data-xqu="'+k+'|1"')+'</div>':'')+(g.x.vs?xVs(g.x,e.xa,j=>'data-xqu="'+k+'|'+j+'"'):'')+'</div>'}
 function xEnt(k){const [ctx,a,b]=k.split('|');return ctx==='w'?WEEK[+a][+b]:DAY[a][+b]}
-function xSet(k,n){const e=xEnt(k),g=xGet(e);if(!g)return;n=Math.max(0,Math.min(99,n));const t=xTot(g.x,n);e.xn=g.x.n;e.xc=n;e.x=g.x.n+' : '+String(n).replace('.',',')+' '+xu(g.x,n);e.k=t[0];e.p=t[1];e.g=t[2];e.l=t[3];e.f=t[4];if(k[0]==='w'){saveWeek();renderWeek()}else{saveDay();renderDay()}}
+function xSet(k,n){const e=xEnt(k),g=xGet(e);if(!g)return;n=Math.max(0,Math.min(99,n));const t=xTot(g.x,n);e.xn=g.x.n;e.xc=n;e.x=(g.x.t||g.x.n)+' : '+String(n).replace('.',',')+' '+xu(g.x,n);e.k=t[0];e.p=t[1];e.g=t[2];e.l=t[3];e.f=t[4];if(k[0]==='w'){saveWeek();renderWeek()}else{saveDay();renderDay()}}
 (function(){
   const rd=renderDay,rw=renderWeek;
   renderDay=function(){const r=rd.apply(this,arguments);try{const root=$('day');if(root)root.querySelectorAll('.ent [data-dx]').forEach(b=>{const [s,j]=b.dataset.dx.split(':'),e=DAY[s]&&DAY[s][+j],h=xCtl('d',s,j,e);if(h){const em=b.closest('.ent').querySelector('.em');if(em&&!b.closest('.ent').querySelector('.xq'))em.insertAdjacentHTML('afterend',h)}})}catch(e){}return r};
   renderWeek=function(){const r=rw.apply(this,arguments);try{const root=$('week');if(root)root.querySelectorAll('.ent [data-wx]').forEach(b=>{const [d,j]=b.dataset.wx.split(':'),e=WEEK[+d]&&WEEK[+d][+j],h=xCtl('w',d,j,e);if(h){const em=b.closest('.ent').querySelector('.em');if(em&&!b.closest('.ent').querySelector('.xq'))em.insertAdjacentHTML('afterend',h)}})}catch(e){}return r};
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xqm],[data-xqp],[data-xqu]');if(!b)return;if(b.dataset.xqu){const q=b.dataset.xqu.split('|'),u=q.pop(),kk=q.join('|'),e0=xEnt(kk),g0=xGet(e0);if(!g0)return;if(u==='1')e0.xa=1;else delete e0.xa;xSet(kk,g0.c);return}const k=b.dataset.xqm||b.dataset.xqp,en=xEnt(k),g=xGet(en);if(!g)return;const st=g.x.pc>=100?0.5:1;xSet(k,Math.max(0,g.c+(b.dataset.xqp?st:-st)))});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xqm],[data-xqp],[data-xqu]');if(!b)return;if(b.dataset.xqu){const q=b.dataset.xqu.split('|'),u=q.pop(),kk=q.join('|'),e0=xEnt(kk),g0=xGet(e0);if(!g0)return;if(+u)e0.xa=+u;else delete e0.xa;xSet(kk,(xGet(e0)||g0).c);return}const k=b.dataset.xqm||b.dataset.xqp,en=xEnt(k),g=xGet(en);if(!g)return;const st=g.x.pc>=100?0.5:1;xSet(k,Math.max(0,g.c+(b.dataset.xqp?st:-st)))});
   document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.xqi===undefined)return;const v=parseFloat(String(t.value).replace(',','.'));const g=xGet(xEnt(t.dataset.xqi));if(!g)return;xSet(t.dataset.xqi,isFinite(v)?v:g.c)});
 })();
 /* v369 : portions revues ; les repas libres déjà prévus pour les jours à venir sont recalculés une seule fois */
