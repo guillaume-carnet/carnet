@@ -1630,7 +1630,7 @@ function art(r){
 
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 R.forEach(r=>{r.s=norm(r.n+' '+r.ing.join(' '))});
-const state={cat:'tous',q:'',sort:'n',pal:0,grp:'cat'};
+const state={cat:'tous',q:'',sort:'n',pal:0,grp:'prot'};
 const $=id=>document.getElementById(id);
 
 function card(r){
@@ -3150,7 +3150,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=380;
+const APPV=381;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
