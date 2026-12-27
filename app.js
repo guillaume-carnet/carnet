@@ -1774,6 +1774,7 @@ function render(){
   const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,(state.fa||[]).join(','),state.sort].join('|');
   if(state.lsig!==sig){state.lsig=sig;state.lim=30}
   const LIM=state.lim||30,shown=list.slice(0,LIM);
+  state.sc={};list.forEach(r=>{const k=groupKey(r)+'|'+r.c;state.sc[k]=(state.sc[k]||0)+1});
   const gh=groupHtml(shown),mh=(list.length>LIM?'<button type="button" class="more-r" id="morer" data-morer="1">Afficher '+Math.min(30,list.length-LIM)+' recettes de plus <small>('+(list.length-LIM)+' restantes)</small></button>':'');
   let done=false;
   if(window.__app){window.__app=0;try{
@@ -1782,13 +1783,16 @@ function render(){
     const old=[...g.children].filter(n=>n.id!=='morer'),nw=[...t.content.children];
     if(old.length&&nw.length>old.length&&old.every((n,k)=>sg(n)===sg(nw[k]))){
       const m=$('morer');if(m)m.remove();
-      old.forEach((n,k)=>{if(n.tagName==='H2')n.innerHTML=nw[k].innerHTML});
+      old.forEach((n,k)=>{if(n.tagName==='H2'||n.tagName==='H3')n.innerHTML=nw[k].innerHTML});
       const fr=document.createDocumentFragment();nw.slice(old.length).forEach(n=>fr.appendChild(n));
       g.appendChild(fr);if(mh)g.insertAdjacentHTML('beforeend',mh);done=true}
   }catch(e){done=false}}
   if(!done)$('grid').innerHTML=gh+mh;
   try{if(window.__mio)window.__mio.disconnect();const mb=$('morer');if(mb&&'IntersectionObserver' in window){window.__mio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){window.__mio.disconnect();state.lim=(state.lim||30)+30;window.__app=1;keepAnchor(render)}},{rootMargin:'1500px 0px'});window.__mio.observe(mb)}}catch(e){}
   op.forEach(i=>{const d=document.querySelector('#grid details[data-i="'+i+'"]');if(d)d.open=true});
+  try{let jb=$('jmp');if(!jb){jb=document.createElement('div');jb.id='jmp';jb.className='jmp';$('grid').insertAdjacentElement('beforebegin',jb)}
+    const cn={};list.forEach(r=>{const k=groupKey(r);cn[k]=(cn[k]||0)+1});const ks=groupOrder().filter(k=>cn[k]);
+    jb.hidden=state.grp==='none'||ks.length<2;jb.innerHTML=ks.map(k=>'<button type="button" data-jmp="'+k.replace(/"/g,'&quot;')+'">'+k+' <small>'+cn[k]+'</small></button>').join('')}catch(e){}
   const nf=(state.ft?1:0)+(state.fp?1:0)+(state.fk?1:0)+(state.fa?state.fa.length:0);
   if($('fltsum'))$('fltsum').textContent='Trier, classer, filtrer'+(nf?' ('+nf+' filtre'+(nf>1?'s':'')+')':'');
   $('count').textContent=(list.length>LIM?LIM+' affichées sur ':'')+list.length+' recette'+(list.length>1?'s':'')+' sur '+R.length;
@@ -1823,6 +1827,7 @@ function protKey(r){
   const n=nrm(r.n);
   if(/\bfoie\b/.test(n))return 'Foie';
   if(/canard/.test(n))return 'Canard';
+  if(r.c!=='dessert'&&r.c!=='sauce'&&/oeuf|omelette|frittata|quiche|tortilla|shakshuka|mimosa/.test(n)&&!/poulet|dinde|boeuf|thon|saumon|crevette|steak|bavette|sardine|cabillaud|colin|veau|porc/.test(n))return 'Œufs';
   const ids=r.par.map(x=>x[0]);
   for(const id of ids){const g=PROT.find(p=>p[1].includes(id));if(g)return g[0]}
   if(r.c!=='dessert'&&r.c!=='sauce'&&/oeuf|omelette|frittata|quiche|tortilla|shakshuka|mimosa/.test(n))return 'Œufs';
@@ -1847,10 +1852,11 @@ function groupHtml(list){
   const b={};list.forEach(r=>{(b[groupKey(r)]=b[groupKey(r)]||[]).push(r)});
   const sub=state.grp==='cat'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;
   const sp=state.grp==='prot'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;
-  const body=a=>{if(sp){let pc='';return a.map(r=>{const h=r.c!==pc?'<h3 class="gh2">'+(CATS[r.c]||r.c)+'</h3>':'';pc=r.c;return h+card(r)}).join('')}if(!sub)return a.map(card).join('');const ks=new Set(a.map(protKey));if(ks.size<2)return a.map(card).join('');let pv='';return a.map(r=>{const k=protKey(r),h=k!==pv?'<h3 class="gh2">'+k+'</h3>':'';pv=k;return h+card(r)}).join('')};
+  const body=a=>{if(sp){let pc='';return a.map(r=>{const h=r.c!==pc?'<h3 class="gh2">'+(CATS[r.c]||r.c)+' <small>'+((state.sc||{})[groupKey(r)+'|'+r.c]||'')+'</small></h3>':'';pc=r.c;return h+card(r)}).join('')}if(!sub)return a.map(card).join('');const ks=new Set(a.map(protKey));if(ks.size<2)return a.map(card).join('');let pv='';return a.map(r=>{const k=protKey(r),h=k!==pv?'<h3 class="gh2">'+k+'</h3>':'';pv=k;return h+card(r)}).join('')};
   return groupOrder().filter(k=>b[k]).map(k=>'<h2 class="gh">'+k+' <small>'+b[k].length+'</small></h2>'+body(b[k])).join('');
 }
-$('grp').addEventListener('change',e=>{state.grp=e.target.value;render()});
+try{const g0=localStorage.getItem('cp-grp');if(g0&&['cat','prot','fec','leg','none'].includes(g0)){state.grp=g0;$('grp').value=g0}}catch(e){}
+$('grp').addEventListener('change',e=>{state.grp=e.target.value;try{localStorage.setItem('cp-grp',state.grp)}catch(er){}render()});
 
 $('chips').addEventListener('change',e=>{if(e.target.id!=='catsel')return;state.cat=e.target.value;renderChips();render()});
 $('sexsel').addEventListener('change',e=>setSex(e.target.value));
@@ -1932,6 +1938,10 @@ async function clipImport(){
   applyImport(d,okS?st:null,okW?w:null);
 }
 /* v380 : quand on ajoute un repas / aliment au jour, la ligne « + Recette » du repas reste à la même place à l'écran (avant, tout se décalait) */
+document.addEventListener('click',e=>{const j=e.target.closest&&e.target.closest('[data-jmp]');if(!j)return;e.preventDefault();const k=j.dataset.jmp;
+  const find=()=>[...document.querySelectorAll('#grid h2.gh')].find(h=>h.firstChild&&h.firstChild.textContent.trim()===k);
+  let h=find();if(!h){state.lim=9999;render();h=find()}
+  if(h)h.scrollIntoView({block:'start'})});
 function keepSlot(sl,fn){
   const sel='[data-pick="'+sl+'"]';let top=null;
   try{const b=document.querySelector(sel);if(b)top=b.getBoundingClientRect().top}catch(e){}
@@ -3151,7 +3161,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=383;
+const APPV=384;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
