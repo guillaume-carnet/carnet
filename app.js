@@ -1769,11 +1769,25 @@ function render(){
   else if(state.sort==='f')list.sort((a,b)=>b.f-a.f||a.i-b.i);
   else list.sort((a,b)=>(PORD.indexOf(protKey(a))-PORD.indexOf(protKey(b)))||b.p-a.p||a.i-b.i);
   if(state.frest)list.sort((a,b)=>b.p-a.p||a.i-b.i);
+  /* v380 : on range d'abord TOUTE la liste par groupe, puis on coupe par 30 : les nouvelles recettes arrivent toujours en bas (avant, elles s'insérant au-dessus et tout sautait) */
+  if(state.grp!=='none'){const go=groupOrder(),gi=r=>{const x=go.indexOf(groupKey(r));return x<0?999:x};list.sort((a,b)=>gi(a)-gi(b))}
   const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,(state.fa||[]).join(','),state.sort].join('|');
   if(state.lsig!==sig){state.lsig=sig;state.lim=30}
   const LIM=state.lim||30,shown=list.slice(0,LIM);
-  $('grid').innerHTML=groupHtml(shown)+(list.length>LIM?'<button type="button" class="more-r" id="morer" data-morer="1">Afficher '+Math.min(30,list.length-LIM)+' recettes de plus <small>('+(list.length-LIM)+' restantes)</small></button>':'');
-  try{if(window.__mio)window.__mio.disconnect();const mb=$('morer');if(mb&&'IntersectionObserver' in window){window.__mio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){window.__mio.disconnect();state.lim=(state.lim||30)+30;keepAnchor(render)}},{rootMargin:'600px 0px'});window.__mio.observe(mb)}}catch(e){}
+  const gh=groupHtml(shown),mh=(list.length>LIM?'<button type="button" class="more-r" id="morer" data-morer="1">Afficher '+Math.min(30,list.length-LIM)+' recettes de plus <small>('+(list.length-LIM)+' restantes)</small></button>':'');
+  let done=false;
+  if(window.__app){window.__app=0;try{
+    const g=$('grid'),t=document.createElement('template');t.innerHTML=gh;
+    const sg=n=>n.tagName+'|'+(n.matches&&n.matches('article')?(n.querySelector('details[data-i]')||{getAttribute:()=>''}).getAttribute('data-i'):(n.firstChild?n.firstChild.textContent:''));
+    const old=[...g.children].filter(n=>n.id!=='morer'),nw=[...t.content.children];
+    if(old.length&&nw.length>old.length&&old.every((n,k)=>sg(n)===sg(nw[k]))){
+      const m=$('morer');if(m)m.remove();
+      old.forEach((n,k)=>{if(n.tagName==='H2')n.innerHTML=nw[k].innerHTML});
+      const fr=document.createDocumentFragment();nw.slice(old.length).forEach(n=>fr.appendChild(n));
+      g.appendChild(fr);if(mh)g.insertAdjacentHTML('beforeend',mh);done=true}
+  }catch(e){done=false}}
+  if(!done)$('grid').innerHTML=gh+mh;
+  try{if(window.__mio)window.__mio.disconnect();const mb=$('morer');if(mb&&'IntersectionObserver' in window){window.__mio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){window.__mio.disconnect();state.lim=(state.lim||30)+30;window.__app=1;keepAnchor(render)}},{rootMargin:'1500px 0px'});window.__mio.observe(mb)}}catch(e){}
   op.forEach(i=>{const d=document.querySelector('#grid details[data-i="'+i+'"]');if(d)d.open=true});
   const nf=(state.ft?1:0)+(state.fp?1:0)+(state.fk?1:0)+(state.fa?state.fa.length:0);
   if($('fltsum'))$('fltsum').textContent='Trier, classer, filtrer'+(nf?' ('+nf+' filtre'+(nf>1?'s':'')+')':'');
@@ -1915,6 +1929,13 @@ async function clipImport(){
   const okS=st!==null&&st>=0&&st<100000,okW=w!==null&&w>=30&&w<=300;
   if(!okS&&!okW){if(window.toast)toast('Rien à importer : copie d\'abord le texte du raccourci (pas=… poids=…).',false);return}
   applyImport(d,okS?st:null,okW?w:null);
+}
+/* v380 : quand on ajoute un repas / aliment au jour, la ligne « + Recette » du repas reste à la même place à l'écran (avant, tout se décalait) */
+function keepSlot(sl,fn){
+  const sel='[data-pick="'+sl+'"]';let top=null;
+  try{const b=document.querySelector(sel);if(b)top=b.getBoundingClientRect().top}catch(e){}
+  fn();
+  try{if(top!==null){const b=document.querySelector(sel);if(b){const y=b.getBoundingClientRect().top;if(y<70||y>innerHeight-160)document.body.scrollTop+=y-Math.round(innerHeight*0.3);else if(Math.abs(y-top)>1)document.body.scrollTop+=y-top}}}catch(e){}
 }
 /* v322 : quand 30 recettes de plus se chargent, la carte que tu regardes reste à la même place à l'écran (avant, l'écran sautait) */
 function keepAnchor(fn){
@@ -3129,7 +3150,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=379;
+const APPV=380;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4720,11 +4741,11 @@ document.addEventListener('click',e=>{
   if(d.mdelok!==undefined){MEALS.splice(+d.mdelok,1);lsw('cp-meals',MEALS);state.delc=null;renderDay();return}
   if(d.pick){state.pick=state.pick===d.pick?null:d.pick;state.free=null;state.pq='';renderDay();return}
   if(d.free){state.free=state.free===d.free?null:d.free;state.pick=null;renderDay();return}
-  if(d.addr){const sl=d.sl==='sug'?state.sug:state.pick;DAY[sl].push({r:+d.addr,q:+d.q||1});saveDay();state.pick=null;renderDay();return}
+  if(d.addr){const sl=d.sl==='sug'?state.sug:state.pick;DAY[sl].push({r:+d.addr,q:+d.q||1});saveDay();state.pick=null;keepSlot(sl,renderDay);return}
   if(d.ffill){const o=parseNutri($('ftx').value,parseFloat(String($('fq').value).replace(',','.'))||0),mp={xk:'k',xp:'p',xg:'g',xl:'l',xf:'f'};let n=0;
     Object.keys(mp).forEach(id=>{if(o[mp[id]]!==null){$(id).value=String(o[mp[id]]).replace('.',',');n++}});
     $('fmsg').textContent=n?(n+' valeur'+(n>1?'s':'')+' trouvée'+(n>1?'s':'')+(o.per100?' · attention : valeurs pour 100 g, indique la quantité mangée puis relance.':' · vérifie puis appuie sur Ajouter.')):'Aucune valeur reconnue. Vérifie que le texte contient kcal, protéines, glucides, lipides.';return}
-  if(d.fuse){const[sl,i]=d.fuse.split(':'),f=FOODS[+i];if(f){let m=1,nm=f.n;if(f.per===100){const q=parseFloat(String(($('fqty')||{}).value).replace(',','.'))||f.qty||100;state.fqty=q;m=q/100;nm=f.n+' ('+q+' '+(f.un||'g')+')'}DAY[sl].push({x:nm,k:f.k*m,p:f.p*m,g:f.g*m,l:f.l*m,f:f.f*m,q:1});saveDay();state.free=null;renderDay()}return}
+  if(d.fuse){const[sl,i]=d.fuse.split(':'),f=FOODS[+i];if(f){let m=1,nm=f.n;if(f.per===100){const q=parseFloat(String(($('fqty')||{}).value).replace(',','.'))||f.qty||100;state.fqty=q;m=q/100;nm=f.n+' ('+q+' '+(f.un||'g')+')'}DAY[sl].push({x:nm,k:f.k*m,p:f.p*m,g:f.g*m,l:f.l*m,f:f.f*m,q:1});saveDay();state.free=null;keepSlot(sl,renderDay)}return}
   if(d.fedit!==undefined){const f=FOODS[+d.fedit];if(f){setU(f.un);$('fn').value=f.n;$('fm').value=f.per===100?'100':'1';['xk','xp','xg','xl','xf'].forEach((id,i)=>$(id).value=f[['k','p','g','l','f'][i]]);$('xs').value=f.s!==undefined?f.s:'';$('xa').value=f.a!==undefined?f.a:'';$('xe').value=f.e!==undefined?f.e:'';$('fq').value=f.qty||'';CURU=f.u||null;showUnit();fprev();$('fsv').checked=true;$('fn').scrollIntoView({block:'center'});$('fprev').insertAdjacentHTML('beforeend','<br><small>Modifie les valeurs puis touche Ajouter : l\'aliment enregistré sera mis à jour.</small>')}return}
   if(d.fdel!==undefined){state.delc='d'+d.fdel;renderDay();return}
   if(d.fdelno!==undefined){state.delc=null;renderDay();return}
@@ -5901,7 +5922,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-refresh]')){e.p
 })();
 
 /* « Voir la recette » depuis les suggestions (Journée, Semaine) */
-document.addEventListener('click',e=>{const mo=e.target.closest&&e.target.closest('[data-morer]');if(mo){e.preventDefault();state.lim=(state.lim||30)+30;keepAnchor(render);return}const b=e.target.closest&&e.target.closest('[data-seer]');if(!b)return;e.preventDefault();
+document.addEventListener('click',e=>{const mo=e.target.closest&&e.target.closest('[data-morer]');if(mo){e.preventDefault();state.lim=(state.lim||30)+30;window.__app=1;keepAnchor(render);return}const b=e.target.closest&&e.target.closest('[data-seer]');if(!b)return;e.preventDefault();
   const r=R.find(x=>x.i===+b.dataset.seer);if(!r)return;
   state.q=r.n;$('q').value=r.n;state.cat='tous';state.view='rec';$('more').hidden=true;
   renderChips();render();renderViews();window.scrollTo(0,0)});
