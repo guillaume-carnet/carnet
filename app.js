@@ -358,7 +358,7 @@ const R=[
  it:[["boeuf","ball",5],["sem","grain",30],["cour","slice",5],["pc","dot",6]],
  ing:["Steak haché 5 % cru 130 g", "Semoule complète 50 g sèche", "Pois chiches égouttés 50 g (conserve)", "Courgette 150 g (crue)", "Tomate 100 g (crue)", "Skyr 0 % 60 g", "Cumin, persil, menthe, ail"],
  st:["Mélange le steak haché avec le cumin, l'ail et le persil, forme 4 kefta et cuis-les 8 minutes à la poêle.", "Verse de l'eau bouillante sur la semoule, couvre 5 minutes, puis égrène-la. Fais sauter la courgette 5 minutes.", "Mélange le skyr à la menthe et sers avec la tomate et les pois chiches."]},
-{c:"fun",n:"Toasts gratinés œufs, jambon et tomate",k:550,p:47.9,g:46.7,l:16.5,f:7.5,t:15,v:"plate",b:"",
+{c:"four",n:"Toasts gratinés œufs, jambon et tomate",k:550,p:47.9,g:46.7,l:16.5,f:7.5,t:15,v:"plate",b:"",
  it:[["pain","slab",1],["jaune","egg",2],["tomate","slice",4],["jambon","chunk",4]],
  ing:["Pain complet 90 g (3 tranches)", "2 œufs", "Jambon de dinde 140 g (déjà cuit)", "Tomate 100 g (crue)", "Huile en spray, poivre"],
  st:["Brouille les œufs dans une poêle huilée au spray, 3 minutes.", "Garnis les toasts de tomate en rondelles, de jambon et d'œufs.", "Passe 5 minutes sous le gril."]},
@@ -590,7 +590,7 @@ const R=[
  it:[["dinde","chunk",7],["vert","long",12],["pdt","chunk",8],["tomate","dot",4]],
  ing:["Dinde crue 150 g en dés", "Haricots verts 150 g (crus)", "Pommes de terre 200 g (crues)", "Tomate 80 g (crue)", "Skyr 0 % 60 g", "Huile d'olive 4 g", "Ciboulette"],
  st:["Cuis les pommes de terre en dés 12 minutes à l'eau, ajoute les haricots verts les 5 dernières minutes, puis rince à l'eau froide.", "Fais dorer la dinde dans l'huile 6 minutes.", "Mélange le skyr avec la ciboulette, puis assemble avec la tomate."]},
-{c:"poele",n:"Poulet au curry, riz et petits pois",k:509,p:47.3,g:56.4,l:8.4,f:4.8,t:20,v:"pan",b:"#E8B04A",
+{c:"mijote",n:"Poulet au curry, riz et petits pois",k:509,p:47.3,g:56.4,l:8.4,f:4.8,t:20,v:"pan",b:"#E8B04A",
  it:[["riz","grain",40],["poulet","chunk",8],["pois","dot",10]],
  ing:["Poulet cru 170 g en dés", "Riz basmati 60 g cru", "Petits pois 80 g (surgelés)", "Huile d'olive 5 g", "Curry, curcuma, ail"],
  st:["Cuis le riz à l'eau, puis égoutte-le.", "Fais dorer le poulet dans l'huile avec l'ail, le curry et le curcuma 7 minutes.", "Ajoute les petits pois 3 minutes, puis mélange avec le riz."]},
@@ -1767,7 +1767,7 @@ function render(){
   if(state.sort==='p')list.sort((a,b)=>b.p-a.p||a.i-b.i);
   else if(state.sort==='k')list.sort((a,b)=>a.k-b.k||a.i-b.i);
   else if(state.sort==='f')list.sort((a,b)=>b.f-a.f||a.i-b.i);
-  else list.sort((a,b)=>a.i-b.i);
+  else list.sort((a,b)=>(PORD.indexOf(protKey(a))-PORD.indexOf(protKey(b)))||b.p-a.p||a.i-b.i);
   if(state.frest)list.sort((a,b)=>b.p-a.p||a.i-b.i);
   const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,(state.fa||[]).join(','),state.sort].join('|');
   if(state.lsig!==sig){state.lsig=sig;state.lim=30}
@@ -1804,17 +1804,26 @@ function renderPalier(){
 const PROT=[['Poulet',['poulet','blancpoulet']],['Dinde',['dinde','dindeh','jambon','blancdinde']],['Bœuf',['boeuf','rumsteck']],['Veau et porc',['veau','porc']],['Thon',['thon','thonfrais']],['Saumon, sardines et autres poissons',['saumon','sardine','cabillaud','colin','merlu','lieu','maquereau']],['Crevettes',['crevettes']]];
 const FEC=[['Riz',['riz']],['Pâtes',['pates']],['Pommes de terre et patate douce',['pdt','patate']],['Pain, wraps et pita',['pain','pita','wrap','mie','galettes']],['Semoule',['semoule']],['Légumineuses (lentilles, pois chiches, haricots)',['corail','lent','pc','rouge','blancs']],['Flocons d\'avoine',['flocons']]];
 const LEG=['brocoli','chf','bruxelles','chourouge','chou','aubergine','courgette','poivron','epi','vert','pois','poireau','concombre','carotte','salade','tomate'];
+const PORD=['Poulet','Dinde','Bœuf','Veau et porc','Canard','Foie','Thon','Saumon, sardines et autres poissons','Crevettes','Œufs','Sans viande ni poisson'];
+function protKey(r){
+  const n=nrm(r.n);
+  if(/\bfoie\b/.test(n))return 'Foie';
+  if(/canard/.test(n))return 'Canard';
+  const ids=r.par.map(x=>x[0]);
+  for(const id of ids){const g=PROT.find(p=>p[1].includes(id));if(g)return g[0]}
+  if(r.c!=='dessert'&&r.c!=='sauce'&&/oeuf|omelette|frittata|quiche|tortilla|shakshuka|mimosa/.test(n))return 'Œufs';
+  return 'Sans viande ni poisson'}
 function groupKey(r){
   const ids=r.par.map(x=>x[0]);
   if(state.grp==='cat')return CATS[r.c];
-  if(state.grp==='prot'){for(const id of ids){const g=PROT.find(p=>p[1].includes(id));if(g)return g[0]}return 'Sans viande ni poisson'}
+  if(state.grp==='prot')return protKey(r);
   if(state.grp==='fec'){for(const id of ids){const g=FEC.find(p=>p[1].includes(id));if(g)return g[0]}return 'Sans féculent'}
   if(state.grp==='leg'){const id=LEG.find(k=>ids.includes(k));return id?IT[id][1]:'Sans légume'}
   return '';
 }
 function groupOrder(){
   if(state.grp==='cat')return Object.values(CATS);
-  if(state.grp==='prot')return PROT.map(p=>p[0]).concat(['Sans viande ni poisson']);
+  if(state.grp==='prot')return PORD;
   if(state.grp==='fec')return FEC.map(p=>p[0]).concat(['Sans féculent']);
   if(state.grp==='leg')return LEG.map(k=>IT[k][1]).concat(['Sans légume']);
   return [];
@@ -1822,7 +1831,9 @@ function groupOrder(){
 function groupHtml(list){
   if(state.grp==='none')return list.map(card).join('');
   const b={};list.forEach(r=>{(b[groupKey(r)]=b[groupKey(r)]||[]).push(r)});
-  return groupOrder().filter(k=>b[k]).map(k=>'<h2 class="gh">'+k+' <small>'+b[k].length+'</small></h2>'+b[k].map(card).join('')).join('');
+  const sub=state.grp==='cat'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;
+  const body=a=>{if(!sub)return a.map(card).join('');const ks=new Set(a.map(protKey));if(ks.size<2)return a.map(card).join('');let pv='';return a.map(r=>{const k=protKey(r),h=k!==pv?'<h3 class="gh2">'+k+'</h3>':'';pv=k;return h+card(r)}).join('')};
+  return groupOrder().filter(k=>b[k]).map(k=>'<h2 class="gh">'+k+' <small>'+b[k].length+'</small></h2>'+body(b[k])).join('');
 }
 $('grp').addEventListener('change',e=>{state.grp=e.target.value;render()});
 
@@ -3118,7 +3129,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=378;
+const APPV=379;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
