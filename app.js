@@ -3150,7 +3150,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=381;
+const APPV=382;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
