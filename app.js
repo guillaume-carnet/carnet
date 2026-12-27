@@ -1441,7 +1441,7 @@ const R=[
 ];
 R.forEach((r,i)=>{r.i=i+1});
 /* v291 : doublons retirés (les numéros des autres recettes ne changent pas) */
-const RMN=new Set(["Wrap de steak haché et oignon", "Galettes de riz, skyr et fruits rouges", "Salade de haricots blancs, thon et oignon rouge", "Burrito bowl poulet, riz et haricots rouges", "Chili de dinde aux haricots rouges", "Riz sauté au blanc de poulet, œuf et petits pois"]);const RMI=R.filter(r=>RMN.has(r.n)).map(r=>r.i);for(let j=R.length-1;j>=0;j--)if(RMN.has(R[j].n))R.splice(j,1);
+const RMN=new Set(["Wrap de steak haché et oignon", "Galettes de riz, skyr et fruits rouges", "Salade de haricots blancs, thon et oignon rouge", "Burrito bowl poulet, riz et haricots rouges", "Chili de dinde aux haricots rouges", "Riz sauté au blanc de poulet, œuf et petits pois", "Pâtes à la dinde et aux épinards", "Pâtes complètes, dinde et haricots verts", "Poulet citron, riz et carottes", "Poulet pimenté, poivrons et riz", "Poêlée de dinde, haricots verts et pommes de terre", "Saumon, patate douce et épinards au four", "Maquereau, pommes de terre et haricots verts au four", "Saumon, riz et épinards au citron", "Saumon au four, pommes de terre vapeur et citron", "Taboulé de semoule, thon, pois chiches et œuf dur", "Salade de riz, thon, œuf et concombre", "Salade thon, œuf et haricots verts", "Bol de poulet, riz et pois chiches", "Salade de riz au poulet, maïs et tomate", "Wrap poulet curry et oignon", "Wrap poulet, soja et gingembre", "Wrap poulet miel et moutarde", "Wrap crevettes à l'ail et au paprika", "Wrap œufs brouillés et jambon de dinde", "Gratin de dinde, courgettes et pâtes complètes", "Poulet au four, courgettes, pommes de terre et petits pois", "Dinde au four, haricots verts et patate douce", "Pot-au-feu léger à la dinde", "Pot-au-feu express de dinde", "Ratatouille au poulet", "Dinde aux lentilles corail et tomate", "Poulet au curry, courgettes et riz", "Cabillaud au four, patate douce et brocoli", "Cabillaud, haricots verts et tomates au four", "Cabillaud à la tomate, riz et courgette", "Compote de pomme et banane au miel"]);const RMI=R.filter(r=>RMN.has(r.n)).map(r=>r.i);for(let j=R.length-1;j>=0;j--)if(RMN.has(R[j].n))R.splice(j,1);
 R.forEach(r=>{const d=STX[r.n];if(d){r.st=d.st;r.tip=d.tip}});
 
 const PROF={h:{p:170,l:45,pal:[{k:1800,g:179},{k:1900,g:204},{k:2000,g:229},{k:2100,g:254},{k:2200,g:279},{k:2300,g:304},{k:2400,g:329}]},f:{p:120,l:45,pal:[{k:1400,g:129},{k:1500,g:154},{k:1600,g:179},{k:1700,g:204},{k:1800,g:229},{k:1900,g:254},{k:2000,g:279}]}};
@@ -3118,7 +3118,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=375;
+const APPV=376;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
