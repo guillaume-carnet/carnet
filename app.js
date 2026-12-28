@@ -1767,10 +1767,11 @@ function render(){
   if(state.sort==='p')list.sort((a,b)=>b.p-a.p||a.i-b.i);
   else if(state.sort==='k')list.sort((a,b)=>a.k-b.k||a.i-b.i);
   else if(state.sort==='f')list.sort((a,b)=>b.f-a.f||a.i-b.i);
+  else if(state.sort==='l'){const ex=r=>(r.c==='sauce'||r.c==='dessert'||r.c==='collation')?1:0;list.sort((a,b)=>ex(a)-ex(b)||a.l-b.l||b.p-a.p||a.i-b.i)}
   else list.sort((a,b)=>(PORD.indexOf(protKey(a))-PORD.indexOf(protKey(b)))||b.p-a.p||a.i-b.i);
   if(state.frest)list.sort((a,b)=>b.p-a.p||a.i-b.i);
   /* v380 : on range d'abord TOUTE la liste par groupe, puis on coupe par 30 : les nouvelles recettes arrivent toujours en bas (avant, elles s'insérant au-dessus et tout sautait) */
-  if(state.grp!=='none'){const go=groupOrder(),gi=r=>{const x=go.indexOf(groupKey(r));return x<0?999:x};const ck=Object.keys(CATS),ci=r=>ck.indexOf(r.c),sub=state.grp==='prot'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;list.sort((a,b)=>gi(a)-gi(b)||(sub?ci(a)-ci(b):0))}
+  if(state.grp!=='none'){const go=groupOrder(),gi=r=>{const x=go.indexOf(groupKey(r));return x<0?999:x};const ck=Object.keys(CATS),ci=r=>ck.indexOf(r.c),sub=state.grp==='prot'&&['p','k','f','l'].indexOf(state.sort)<0&&!state.frest;list.sort((a,b)=>gi(a)-gi(b)||(sub?ci(a)-ci(b):0))}
   const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,(state.fa||[]).join(','),state.sort].join('|');
   if(state.lsig!==sig){state.lsig=sig;state.lim=30}
   const LIM=state.lim||30,shown=list.slice(0,LIM);
@@ -1850,8 +1851,8 @@ function groupOrder(){
 function groupHtml(list){
   if(state.grp==='none')return list.map(card).join('');
   const b={};list.forEach(r=>{(b[groupKey(r)]=b[groupKey(r)]||[]).push(r)});
-  const sub=state.grp==='cat'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;
-  const sp=state.grp==='prot'&&['p','k','f'].indexOf(state.sort)<0&&!state.frest;
+  const sub=state.grp==='cat'&&['p','k','f','l'].indexOf(state.sort)<0&&!state.frest;
+  const sp=state.grp==='prot'&&['p','k','f','l'].indexOf(state.sort)<0&&!state.frest;
   const body=a=>{if(sp){let pc='';return a.map(r=>{const h=r.c!==pc?'<h3 class="gh2">'+(CATS[r.c]||r.c)+' <small>'+((state.sc||{})[groupKey(r)+'|'+r.c]||'')+'</small></h3>':'';pc=r.c;return h+card(r)}).join('')}if(!sub)return a.map(card).join('');const ks=new Set(a.map(protKey));if(ks.size<2)return a.map(card).join('');let pv='';return a.map(r=>{const k=protKey(r),h=k!==pv?'<h3 class="gh2">'+k+'</h3>':'';pv=k;return h+card(r)}).join('')};
   return groupOrder().filter(k=>b[k]).map(k=>'<h2 class="gh">'+k+' <small>'+b[k].length+'</small></h2>'+body(b[k])).join('');
 }
@@ -3161,7 +3162,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=384;
+const APPV=385;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
