@@ -1763,7 +1763,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.m
 
 function render(){
   const op=new Set([...document.querySelectorAll('#grid details[open]')].map(d=>+d.dataset.i));
-  let list=R.filter(r=>(state.cat==='tous'||(state.cat==='fav'?FAV.has(r.i):state.cat==='perso'?r.cu:state.cat==='leg'?vegG(r)>=VEGMIN:r.c===state.cat))&&(!state.q||fzOk(r,state.q))&&(!state.frest||(r.k*(POR2[r.i]||1)<=(state.frk||0)+40&&r.p*(POR2[r.i]||1)>=Math.min(25,(state.frp||0)*0.6)))&&(!state.ft||r.t<=state.ft)&&(!state.fp||r.p>=state.fp)&&(!state.fk||r.k<=state.fk)&&(!(state.fa&&state.fa.length)||state.fa.every(c=>r.par.some(x=>x[0]===c))));
+  let list=R.filter(r=>(state.cat==='tous'||(state.cat==='fav'?FAV.has(r.i):state.cat==='perso'?r.cu:state.cat==='leg'?vegG(r)>=VEGMIN:r.c===state.cat))&&(!state.q||fzOk(r,state.q))&&(!state.frest||(r.k*(POR2[r.i]||1)<=(state.frk||0)+40&&r.p*(POR2[r.i]||1)>=Math.min(25,(state.frp||0)*0.6)))&&(!state.ft||r.t<=state.ft)&&(!state.fp||r.p>=state.fp)&&(!state.fk||r.k<=state.fk)&&FXOK(r)&&(!(state.fa&&state.fa.length)||state.fa.every(c=>r.par.some(x=>x[0]===c))));
   if(state.sort==='p')list.sort((a,b)=>b.p-a.p||a.i-b.i);
   else if(state.sort==='k')list.sort((a,b)=>a.k-b.k||a.i-b.i);
   else if(state.sort==='f')list.sort((a,b)=>b.f-a.f||a.i-b.i);
@@ -1772,7 +1772,7 @@ function render(){
   if(state.frest)list.sort((a,b)=>b.p-a.p||a.i-b.i);
   /* v380 : on range d'abord TOUTE la liste par groupe, puis on coupe par 30 : les nouvelles recettes arrivent toujours en bas (avant, elles s'insérant au-dessus et tout sautait) */
   if(state.grp!=='none'){const go=groupOrder(),gi=r=>{const x=go.indexOf(groupKey(r));return x<0?999:x};const ck=Object.keys(CATS),ci=r=>ck.indexOf(r.c),sub=state.grp==='prot'&&['p','k','f','l'].indexOf(state.sort)<0&&!state.frest;list.sort((a,b)=>gi(a)-gi(b)||(sub?ci(a)-ci(b):0))}
-  const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,(state.fa||[]).join(','),state.sort].join('|');
+  const sig=[state.frest?1:0,state.cat,state.q,state.ft,state.fp,state.fk,JSON.stringify(state.fx||{}),(state.fa||[]).join(','),state.sort].join('|');
   if(state.lsig!==sig){state.lsig=sig;state.lim=30}
   const LIM=state.lim||30,shown=list.slice(0,LIM);
   state.sc={};list.forEach(r=>{const k=groupKey(r)+'|'+r.c;state.sc[k]=(state.sc[k]||0)+1});
@@ -1794,7 +1794,7 @@ function render(){
   try{let jb=$('jmp');if(!jb){jb=document.createElement('div');jb.id='jmp';jb.className='jmp';$('grid').insertAdjacentElement('beforebegin',jb)}
     const cn={};list.forEach(r=>{const k=groupKey(r);cn[k]=(cn[k]||0)+1});const ks=groupOrder().filter(k=>cn[k]);
     jb.hidden=state.grp==='none'||ks.length<2;jb.innerHTML=ks.map(k=>'<button type="button" data-jmp="'+k.replace(/"/g,'&quot;')+'">'+k+' <small>'+cn[k]+'</small></button>').join('')}catch(e){}
-  const nf=(state.ft?1:0)+(state.fp?1:0)+(state.fk?1:0)+(state.fa?state.fa.length:0);
+  const nf=(state.ft?1:0)+(state.fp?1:0)+(state.fk?1:0)+Object.values(state.fx||{}).filter(v=>v).length+(state.fa?state.fa.length:0);
   if($('fltsum'))$('fltsum').textContent='Trier, classer, filtrer'+(nf?' ('+nf+' filtre'+(nf>1?'s':'')+')':'');
   $('count').textContent=(list.length>LIM?LIM+' affichées sur ':'')+list.length+' recette'+(list.length>1?'s':'')+' sur '+R.length;
   $('empty').hidden=list.length>0;
@@ -1943,6 +1943,7 @@ document.addEventListener('click',e=>{const j=e.target.closest&&e.target.closest
   const find=()=>[...document.querySelectorAll('#grid h2.gh')].find(h=>h.firstChild&&h.firstChild.textContent.trim()===k);
   let h=find();if(!h){state.lim=9999;render();h=find()}
   if(h)h.scrollIntoView({block:'start'})});
+function FXOK(r){const x=state.fx||{};return (!x.fpx||r.p<=x.fpx)&&(!x.fkn||r.k>=x.fkn)&&(!x.fln||r.l>=x.fln)&&(!x.flx||r.l<=x.flx)&&(!x.fgn||r.g>=x.fgn)&&(!x.fgx||r.g<=x.fgx)&&(!x.ffn||r.f>=x.ffn)&&(!x.ffx||r.f<=x.ffx)}
 function keepSlot(sl,fn){
   const sel='[data-pick="'+sl+'"]';let top=null;
   try{const b=document.querySelector(sel);if(b)top=b.getBoundingClientRect().top}catch(e){}
@@ -3162,7 +3163,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== v153 : bandeau « nouvelle version » + historique du programme ===== */
-const APPV=385;
+const APPV=386;
 let NEWV=false;
 function updInject(){
   const old=document.getElementById('updq');if(old)old.remove();
@@ -4862,11 +4863,12 @@ $('grid').addEventListener('click',e=>{
   const fill=()=>{$('fa').innerHTML='<option value="">+ Ajouter un aliment…</option>'+o.filter(it=>!state.fa.includes(it[0])).map(it=>'<option value="'+it[0]+'">'+it[1]+'</option>').join('')};
   const chips=()=>{$('fachips').innerHTML=state.fa.map(c=>'<button type="button" class="fachip" data-farm="'+c+'" aria-label="Retirer '+esc(lab[c])+'">'+esc(lab[c])+' ✕</button>').join('');fill()};
   fill();
-  const set=()=>{state.ft=+$('ft').value;state.fp=+$('fp').value;state.fk=+$('fk').value;render()};
-  ['ft','fp','fk'].forEach(id=>$(id).addEventListener('change',set));
+  const FXI=['fpx','fkn','fln','flx','fgn','fgx','ffn','ffx'];
+  const set=()=>{state.ft=+$('ft').value;state.fp=+$('fp').value;state.fk=+$('fk').value;state.fx={};FXI.forEach(id=>{state.fx[id]=+$(id).value||0});render()};
+  ['ft','fp','fk'].concat(FXI).forEach(id=>$(id).addEventListener('change',set));
   $('fa').addEventListener('change',()=>{const v=$('fa').value;if(v&&!state.fa.includes(v))state.fa.push(v);chips();render()});
   $('fachips').addEventListener('click',e=>{const b=e.target.closest('[data-farm]');if(!b)return;state.fa=state.fa.filter(c=>c!==b.dataset.farm);chips();render()});
-  $('fclr').addEventListener('click',()=>{['ft','fp','fk'].forEach(id=>$(id).value='0');state.fa=[];chips();set()});
+  $('fclr').addEventListener('click',()=>{['ft','fp','fk'].concat(FXI).forEach(id=>$(id).value='0');state.fa=[];chips();set()});
 })();
 
 /* ===== Semaine ===== */
